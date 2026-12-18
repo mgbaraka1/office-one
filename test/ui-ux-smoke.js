@@ -83,7 +83,7 @@ gate('precision workspace shell has a persistent user-controlled navigation rail
   && html.includes('function toggleSidebar()')
   && html.includes("localStorage.setItem('ct-sidebar-compact'")
   && html.includes('body.sidebar-collapsed #sidebar')
-  && html.includes('VISION 2026 — PRECISION WORKSPACE')
+  && html.includes('DESIGN TOKENS — the one place every token is defined')
   && html.includes(`data-module="clients" data-onclick="switchModule('clients')" title="Clients"`));
 // The universal Create Hub was removed: creation starts on the page that owns
 // the record. Ctrl+N stays the context-aware "new" for the active module, so
@@ -124,7 +124,7 @@ gate('workspace preferences validate stored values and default to a calm balance
   && html.includes("['calm','structured'].includes(stored.canvas)")
   && html.includes("['gentle','reduced'].includes(stored.motion)"));
 gate('direct workspace removes decorative depth and keeps record actions visible',
-  html.includes('DIRECT WORKSPACE')
+  !/VISION 2026|DIRECT WORKSPACE/.test(html)
   && html.includes('#main::before { display: none; }')
   && html.includes('.page-title::after { display: none; }')
   && html.includes('.row-actions,')
@@ -429,6 +429,18 @@ gate('labels say Client and Work Nature, not Company and Natural',
   !/<label>Natural<\/label>|<label>Company<\/label>/.test(indexHtml)
   && !html.includes("label: 'Natural'") && !html.includes("mkField('Company'"));
 gate('muted text meets AA contrast on the light surfaces', /--muted: #675f52;/.test(css));
+// CSS cleanup (2026-12): one token block, one control system, warm colours.
+const rootBlocks = (css.match(/^ {4}:root\s*\{/gm) || []).length; // top level only; the forced-colors one is nested
+gate('every app-wide token is defined in one :root block (plus Code Notes\' local one)',
+  css.includes('DESIGN TOKENS — the one place every token is defined') && rootBlocks === 2);
+gate('category colours come from the warm --hue-* tokens, not stock hexes',
+  !/#2f7dd1|#8b5cf6|#0f9488|#d6487e|#22d3ee/i.test(css) && /--hue-blue:/.test(css)
+  && /--warning-bg:/.test(css));
+gate('buttons, segmented switches and filter chips share one control height',
+  /\.seg-ctl, \.filter-chips \{[^}]*min-height: var\(--control-h\)/.test(css)
+  && /\.btn \{\s*min-height: var\(--control-h\)/.test(css));
+gate('the Windows high-contrast block is last, so no theme layer overrides it',
+  css.trimEnd().endsWith('}') && css.lastIndexOf('@media (forced-colors: active)') > css.lastIndexOf('FINAL POLISH'));
 
 let failed = 0;
 for (const r of results) {
