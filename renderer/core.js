@@ -758,6 +758,19 @@ function fmt(date) {
   const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
+// The ONE human-readable date format: "18 Dec 2026" (Arabic month names in
+// Arabic, Latin digits in both). Never a bare toLocaleDateString(): with the
+// en-US startup switch that prints 12/08/2026 (month first) while en-GB
+// prints 08/12/2026 (day first) — the same app showed both. Accepts a Date,
+// a YYYY-MM-DD string (read as a local calendar day) or an ISO timestamp.
+function fmtDisplayDate(value) {
+  if (value == null || value === '') return '';
+  const d = value instanceof Date ? value
+    : new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? value + 'T00:00:00' : value);
+  if (Number.isNaN(d.getTime())) return '';
+  const locale = window.ctI18n?.getLanguage?.() === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-GB';
+  return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+}
 function totalMins(rowArr) {
   return rowArr.reduce((s, r) => s + (parseFloat(r.minutes) || 0), 0);
 }
@@ -1285,7 +1298,7 @@ function buildSearchSelect(host, options, initialId, placeholder, onChange, rich
     const q = input.readOnly ? '' : input.value.toLowerCase().trim();
     const match = rich.matchFn || ((o, qq) => (o.label || '').toLowerCase().includes(qq));
     // rich.required: a value must be chosen, so there is no "None" row.
-    const base = rich.required ? [...currentOptions()] : [{ id: null, label: '— None —' }, ...currentOptions()];
+    const base = rich.required ? [...currentOptions()] : [{ id: null, label: window.ctI18n?.t?.('— None —') || '— None —' }, ...currentOptions()];
     filtered = base.filter(o => o.id == null || !q || match(o, q));
     menu.innerHTML = '';
     if (rich.extraControls) menu.appendChild(rich.extraControls());
@@ -1323,7 +1336,10 @@ function buildSearchSelect(host, options, initialId, placeholder, onChange, rich
     if (e.key === 'ArrowDown') { e.preventDefault(); if (filtered.length) { activeIdx = (activeIdx + 1) % filtered.length; renderMenu(); } }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (filtered.length) { activeIdx = (activeIdx - 1 + filtered.length) % filtered.length; renderMenu(); } }
     else if (e.key === 'Enter') { e.preventDefault(); const o = filtered[activeIdx]; if (o) pick(o.id == null ? null : Number(o.id)); }
-    else if (e.key === 'Escape' && open) { e.stopPropagation(); closeMenu(); }
+    // Escape with nothing typed is "leave": the menu opens on focus, so a
+    // dialog whose first field is this picker would otherwise need two
+    // presses to close. With a query typed, the first press only drops it.
+    else if (e.key === 'Escape' && open) { if (input.value) e.stopPropagation(); closeMenu(); }
   });
 
   showLabel();
@@ -1579,7 +1595,7 @@ async function renderUserManagement() {
       meta.appendChild(pjMk('span', 'user-status-badge pending', 'Must change password'));
     }
     if (user.createdAt) {
-      const createdDate = new Date(user.createdAt).toLocaleDateString();
+      const createdDate = fmtDisplayDate(user.createdAt);
       meta.appendChild(document.createTextNode(
         window.ctI18n?.t?.('Created {date}', { date: createdDate }) || ('Created ' + createdDate)));
     }

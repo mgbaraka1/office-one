@@ -328,10 +328,12 @@ async function submitClientCreateModal() {
 function showClientsListView() {
   document.getElementById('clients-detail-view').style.display = 'none';
   document.getElementById('clients-list-view').style.display = '';
+  document.getElementById('clients-new-btn').hidden = false;
 }
 function showClientDetailView() {
   document.getElementById('clients-list-view').style.display = 'none';
   document.getElementById('clients-detail-view').style.display = '';
+  document.getElementById('clients-new-btn').hidden = true;
 }
 
 // `index`/`total` position the card within the roster, for Arrange mode's
@@ -1700,7 +1702,7 @@ function clUpdatedLabel(record) {
   else if (diffDays === 1) label = '1 day ago';
   else if (diffDays < 7) label = diffDays + ' days ago';
   else if (diffDays < 30) { const w = Math.floor(diffDays / 7); label = w + (w === 1 ? ' week ago' : ' weeks ago'); }
-  else label = d.toLocaleDateString();
+  else label = fmtDisplayDate(d);
   return 'Updated ' + label;
 }
 
@@ -2117,7 +2119,7 @@ function buildClientVpnCard(v) {
     const row = pjMk('div', 'cd-renewal' + (status ? ' ' + status : ''));
     row.innerHTML = ic('calendar-clock');
     const prefix = status === 'overdue' ? 'Overdue — ' : status === 'soon' ? 'Expires soon — ' : 'Expires ';
-    row.appendChild(document.createTextNode(prefix + new Date(v.expiryDate + 'T00:00:00').toLocaleDateString()));
+    row.appendChild(document.createTextNode(prefix + fmtDisplayDate(v.expiryDate)));
     main.appendChild(row);
   }
   if (v.notes) main.appendChild(pjMk('div', 'cl-item-notes', v.notes));
@@ -2992,7 +2994,7 @@ function buildClientInternalSystemCard(s) {
     const row = pjMk('div', 'cd-renewal' + (status ? ' ' + status : ''));
     row.innerHTML = ic('calendar-clock');
     const prefix = status === 'overdue' ? 'Overdue — ' : status === 'soon' ? 'Expires soon — ' : 'Expires ';
-    row.appendChild(document.createTextNode(prefix + new Date(s.expiryDate + 'T00:00:00').toLocaleDateString()));
+    row.appendChild(document.createTextNode(prefix + fmtDisplayDate(s.expiryDate)));
     main.appendChild(row);
   }
   if (s.notes) main.appendChild(pjMk('div', 'cl-item-notes', s.notes));

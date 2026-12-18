@@ -32,7 +32,7 @@ const SETTINGS_CATALOG_TABS = [
   // in a second editor here. Duplicate merging still runs from Maintenance.
   { key: 'companies', category: 'COMPANY', valueField: 'code', label: 'Companies', icon: 'building-2', editor: 'external', settingsTab: false, mergeable: true },
   { key: 'systems', category: 'SYSTEM', valueField: 'label', label: 'Systems', icon: 'folder', editor: 'lookup', mergeable: true },
-  { key: 'natural', category: 'ACTIVITY_TYPE', valueField: 'label', label: 'Natural', icon: 'tag', editor: 'lookup', mergeable: true },
+  { key: 'natural', category: 'ACTIVITY_TYPE', valueField: 'label', label: 'Work Nature', icon: 'tag', editor: 'lookup', mergeable: true },
   { key: 'timeType', category: 'TIME_TYPE', valueField: 'code', label: 'Time Type', icon: 'alarm-clock', editor: 'lookup' },
   { key: 'status', category: 'ENTRY_STATUS', valueField: 'code', label: 'Status', icon: 'flag', editor: 'lookup' },
   { key: 'currency', category: 'CURRENCY', valueField: 'code', label: 'Currency', icon: 'credit-card', editor: 'lookup' },

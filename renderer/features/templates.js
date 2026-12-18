@@ -144,7 +144,7 @@ function buildTemplateRow(tpl) {
   row.appendChild(main);
 
   row.appendChild(pjMk('span', 'tpl-meta', !f ? 'No file uploaded' : missing ? 'File missing from disk'
-    : fmtFileSize(f.size) + (f.uploadedAt ? ' · ' + new Date(f.uploadedAt).toLocaleDateString('en-GB') : '')));
+    : fmtFileSize(f.size) + (f.uploadedAt ? ' · ' + fmtDisplayDate(f.uploadedAt) : '')));
 
   const actions = pjMk('div', 'tpl-actions');
   const mkBtn = (cls, iconName, label, title, fn) => {

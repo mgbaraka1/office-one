@@ -263,8 +263,12 @@ function buildCompanyDocRow(doc) {
 
   const full = f ? (f.originalName || '(file)') : '';
   const dot = full.lastIndexOf('.');
-  row.appendChild(pjMk('span', 'cd-file-badge tpl-badge',
-    !f ? '—' : (dot > 0 ? full.slice(dot + 1).toUpperCase().slice(0, 4) : 'FILE')));
+  // No file yet: a dashed "drop here" slot rather than a grey "—" chip, which
+  // read as a broken thumbnail.
+  const badge = pjMk('span', 'cd-file-badge tpl-badge' + (f ? '' : ' is-empty'),
+    !f ? '' : (dot > 0 ? full.slice(dot + 1).toUpperCase().slice(0, 4) : 'FILE'));
+  if (!f) { badge.innerHTML = ic('upload'); badge.title = 'No file yet'; }
+  row.appendChild(badge);
   const base = dot > 0 ? full.slice(0, dot) : full;
 
   const main = pjMk('div', 'tpl-main');
@@ -324,7 +328,7 @@ function buildCompanyDocRow(doc) {
   } else {
     const ren = pjMk('div', 'cd-renewal cd-row-renewal ' + renewal.status);
     ren.innerHTML = ic('calendar-clock');
-    const dateText = new Date(doc.renewalDate + 'T00:00:00').toLocaleDateString('en-GB');
+    const dateText = fmtDisplayDate(doc.renewalDate);
     const prefix = renewal.status === 'overdue' ? 'Expired — ' : renewal.status === 'soon' ? 'Renews soon — ' : 'Renews ';
     const txt = pjMk('span', 'cd-row-renewal-text');
     txt.appendChild(pjMk('span', 'cd-renewal-date', prefix + dateText));
@@ -334,7 +338,7 @@ function buildCompanyDocRow(doc) {
   }
 
   row.appendChild(pjMk('span', 'tpl-meta', !f ? 'No file — drop one here' : missing ? 'File missing from disk'
-    : fmtFileSize(f.size) + (f.uploadedAt ? ' · ' + new Date(f.uploadedAt).toLocaleDateString('en-GB') : '')));
+    : fmtFileSize(f.size) + (f.uploadedAt ? ' · ' + fmtDisplayDate(f.uploadedAt) : '')));
 
   const actions = pjMk('div', 'tpl-actions');
   const mkBtn = (cls, iconName, label, title, fn) => {

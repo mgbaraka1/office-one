@@ -29,7 +29,7 @@ function openBrowseSlice(kind, name) {
 // 'systems' | 'natures'). Data is read via the companies:/systems:/natures: IPC
 // channels (always scoped to the session user in main); these pages never write.
 const CP_DEF = {
-  companies: { noun: 'company',     title: 'Companies',   icon: ic('building-2'), listApi: 'listCompanies', entriesApi: 'companyEntries' },
+  companies: { noun: 'client',      title: 'Clients',     icon: ic('building-2'), listApi: 'listCompanies', entriesApi: 'companyEntries' },
   systems:   { noun: 'system',      title: 'Systems',     icon: ic('folder'),     listApi: 'listSystems',   entriesApi: 'systemEntries' },
   natures:   { noun: 'work nature', title: 'Work Nature', icon: ic('tag'),        listApi: 'listNatures',   entriesApi: 'natureEntries' },
 };
@@ -63,6 +63,8 @@ async function openCatPage(kind) {
   // Only a handful of work natures: busiest first reads better than A–Z.
   if (kind === 'natures') st.list.sort((a, b) => b.count - a.count);
   if (st.selected && !st.list.some(x => x.name === st.selected)) st.selected = null;
+  // Open on the first entry rather than an empty "Select a …" half-page.
+  if (!st.selected && st.list.length) { st.selected = st.list[0].name; resetCatFilters(st); }
   renderCatList(kind);
   if (st.selected) loadCatEntries(kind, st.selected);
   else renderCatRecords(kind);
@@ -78,7 +80,7 @@ function renderCatList(kind) {
     [x.name, displayName(x.name)].some(value => String(value || '').toLowerCase().includes(q))) : st.list;
   if (!items.length) {
     const empty = document.createElement('div'); empty.className = 'cp-list-empty';
-    empty.textContent = st.list.length ? 'No matches' : ('No ' + def.noun + ' data yet');
+    empty.textContent = st.list.length ? cpT('No matches') : cpT('No {noun} data yet', { noun: cpT(def.noun) });
     wrap.appendChild(empty); return;
   }
   items.forEach(x => {
@@ -141,10 +143,10 @@ const cpNat = v => (v ? lkLabel('ACTIVITY_TYPE', v) : '');
 // line — the browsed one is already the title) for a session line and for a
 // task line, plus the field the narrowing chips group by.
 const CP_VIEW_DEF = {
-  companies: { head: 'System / Natural',  parts: r => [cpSy(r.system), cpNat(r.natural)],
+  companies: { head: 'System / Work Nature',  parts: r => [cpSy(r.system), cpNat(r.natural)],
                taskHead: 'System',  taskParts: r => [cpSy(r.system), ''],
                chipField: 'system',  chipLabel: 'System',  chipShow: cpSy },
-  systems:   { head: 'Company / Natural', parts: r => [cpCo(r.company), cpNat(r.natural)],
+  systems:   { head: 'Client / Work Nature', parts: r => [cpCo(r.company), cpNat(r.natural)],
                taskHead: 'Company', taskParts: r => [cpCo(r.company), ''],
                chipField: 'company', chipLabel: 'Company', chipShow: cpCo },
   natures:   { head: 'Company / System',  parts: r => [cpCo(r.company), cpSy(r.system)],
@@ -704,7 +706,7 @@ function renderCatDrawer(kind) {
   const m = parseFloat(r.minutes);
   row('Hours', isNaN(m) ? '—' : (m / 60).toFixed(2) + ' · ' + cpT('{n} min', { n: m }));
   row('Time', cpTimePill(r));
-  row('Natural', slice('natures', r.natural, cpNat(r.natural)));
+  row('Work Nature', slice('natures', r.natural, cpNat(r.natural)));
   const badge = document.createElement('span'); badge.className = 'status-badge ' + statusClass(r.status);
   badge.textContent = lkLabel('ENTRY_STATUS', r.status);
   row('Status', badge);
@@ -1301,7 +1303,7 @@ async function renderAnalytics() {
         </span>
         <span class="an-tile-label">${esc(k.label)}</span>
         <span class="an-tile-foot" title="${esc(k.foot)}">${k.foot}</span>
-        ${k.share != null ? `<span class="an-tile-bar"><span style="width:${Math.min(100, k.share)}%"></span></span>` : ''}
+        ${k.share != null ? `<span class="an-tile-bar"><span style="width:${Math.min(100, k.share)}%"></span></span>` : '<span class="an-tile-bar is-empty" aria-hidden="true"></span>'}
       </span>
     </div>`).join('');
 
@@ -1492,13 +1494,17 @@ function anTrend(from, to, dayMin, otMin = null, width = 900) {
   // average reference line
   const avgLine = avg > 0 ? `
     <line class="an-trend-avg" x1="${padL}" y1="${y(avg).toFixed(1)}" x2="${W - padR}" y2="${y(avg).toFixed(1)}"/>
-    <text class="an-trend-avg-lbl" x="${(W - padR).toFixed(1)}" y="${(y(avg) - 5).toFixed(1)}" text-anchor="end">avg ${avg.toFixed(1)}h</text>` : '';
+    <text class="an-trend-avg-lbl" x="${(W - padR).toFixed(1)}" y="${(y(avg) - 5).toFixed(1)}" text-anchor="end">${cpT('avg {h}h', { h: avg.toFixed(1) })}</text>` : '';
 
+  // Chart copy is SVG built in a template literal — blind spot 1 — so every
+  // word and date goes through cpT()/the active locale here, not the observer.
+  const dLoc = window.ctI18n?.getLanguage?.() === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-US';
+  const hoursTxt = h => cpT(h === '1.0' ? '{h} hour' : '{h} hours', { h });
   // x labels: ~5 evenly spaced
   const labelIdx = [...new Set([0, Math.floor(n / 4), Math.floor(n / 2), Math.floor(3 * n / 4), n - 1])];
   const xlabels = labelIdx.map(i => {
     const dd = new Date(dates[i] + 'T00:00:00');
-    const t = dd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const t = dd.toLocaleDateString(dLoc, { month: 'short', day: 'numeric' });
     const anchor = i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
     return `<text class="an-trend-lbl" x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}">${t}</text>`;
   }).join('');
@@ -1507,12 +1513,12 @@ function anTrend(from, to, dayMin, otMin = null, width = 900) {
   const dots = n <= 45 ? vals.map((v, i) => {
     if (v <= 0) return '';
     const peak = i === peakIdx;
-    const lbl = new Date(dates[i] + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const lbl = new Date(dates[i] + 'T00:00:00').toLocaleDateString(dLoc, { month: 'short', day: 'numeric' });
     const hDisp = v.toFixed(1);
-    return `<circle class="an-trend-dot${peak ? ' peak' : ''}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${peak ? 4 : 2.5}"><title>${lbl} · ${hDisp} ${hDisp === '1.0' ? 'hour' : 'hours'}</title></circle>`;
+    return `<circle class="an-trend-dot${peak ? ' peak' : ''}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="${peak ? 4 : 2.5}"><title>${lbl} · ${hoursTxt(hDisp)}</title></circle>`;
   }).join('') : '';
   const peakLbl = vals[peakIdx] > 0
-    ? `<text class="an-trend-peak-lbl" x="${x(peakIdx).toFixed(1)}" y="${(y(vals[peakIdx]) - 10).toFixed(1)}" text-anchor="middle">${vals[peakIdx].toFixed(1)}h</text>`
+    ? `<text class="an-trend-peak-lbl" x="${x(peakIdx).toFixed(1)}" y="${(y(vals[peakIdx]) - 10).toFixed(1)}" text-anchor="middle">${cpT('{h}h', { h: vals[peakIdx].toFixed(1) })}</text>`
     : '';
 
   // Unique gradient id per call — multiple trends coexist on the page.
@@ -1520,7 +1526,7 @@ function anTrend(from, to, dayMin, otMin = null, width = 900) {
   const activeRows = dates.map((date, i) => {
     if (vals[i] <= 0) return '';
     const hDisp = vals[i].toFixed(1);
-    return `<tr><td>${date}</td><td>${hDisp} ${hDisp === '1.0' ? 'hour' : 'hours'}</td></tr>`;
+    return `<tr><td>${date}</td><td>${hoursTxt(hDisp)}</td></tr>`;
   }).join('');
   const rawMaxDisp = rawMax.toFixed(1), avgDisp = avg.toFixed(1);
   return `<svg class="an-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily hours trend from ${from} to ${to}; peak ${rawMaxDisp} ${rawMaxDisp === '1.0' ? 'hour' : 'hours'}, average ${avgDisp} ${avgDisp === '1.0' ? 'hour' : 'hours'}">

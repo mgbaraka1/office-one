@@ -1521,6 +1521,43 @@ async function run() {
   if (!tsRace.pendingSaved) throw new Error('A pending Timesheet edit was lost when switching day');
   if (!tsRace.dayAKept) throw new Error("A save running across a day switch deleted the previous day's session");
 
+  // Pre-demo review fixes, checked in the real renderer at a 1280×720 laptop size.
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const polish = await evaluate(`(async () => {
+    switchModule('analytics');
+    const nav = document.querySelector('.sidebar-nav'), navBottom = nav.getBoundingClientRect().bottom;
+    const cutOff = [...nav.querySelectorAll('.nav-item')].filter(item => item.offsetParent && item.getBoundingClientRect().bottom > navBottom + 1)
+      .map(item => item.dataset.module);
+    const dates = [fmtDisplayDate('2026-12-08'), fmtDisplayDate(''), fmtDisplayDate('not a date')];
+    // One Escape closes Add Record even though its task picker opened on focus.
+    switchModule('timesheet'); await openModal(); await new Promise(r => setTimeout(r, 250));
+    const overlay = document.getElementById('modal-overlay');
+    const openedWithMenu = overlay.classList.contains('open');
+    (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await new Promise(r => setTimeout(r, 250));
+    const closedAfterOneEsc = !overlay.classList.contains('open');
+    // Browse opens on its first client instead of an empty "Select a …" pane.
+    switchModule('browse'); setBrowseKind('companies'); await new Promise(r => setTimeout(r, 900));
+    const browseState = { listed: cpState.companies.list.length, selected: cpState.companies.selected,
+      placeholder: !!document.querySelector('#companies-records .cp-placeholder') };
+    // With no logged work there is nothing to select, and the placeholder is right.
+    const browseSelected = browseState.listed === 0 ? browseState.placeholder : (!!browseState.selected && !browseState.placeholder);
+    // Client Tasks: row actions are visible before hover and inside the viewport.
+    switchModule('all-tasks'); await new Promise(r => setTimeout(r, 600));
+    const acts = document.querySelector('#at-panel .at-acts');
+    const actsRect = acts && acts.getBoundingClientRect();
+    const actsVisible = !!acts && Number(getComputedStyle(acts).opacity) > 0.3 && actsRect.right <= innerWidth;
+    switchModule('analytics');
+    return { cutOff, dates, openedWithMenu, closedAfterOneEsc, browseSelected, browseState, actsVisible };
+  })()`);
+  await command('Emulation.clearDeviceMetricsOverride');
+  if (polish.cutOff.length) throw new Error('Sidebar pages cut off at 1280×720: ' + polish.cutOff.join(', '));
+  if (!['8 Dec 2026', '8 ديسمبر 2026'].includes(polish.dates[0]) || polish.dates[1] !== '' || polish.dates[2] !== '') throw new Error('fmtDisplayDate: ' + JSON.stringify(polish.dates));
+  if (!polish.openedWithMenu || !polish.closedAfterOneEsc) throw new Error('Add Record did not close on one Escape: ' + JSON.stringify(polish));
+  if (!polish.browseSelected) throw new Error('Browse did not open on its first client: ' + JSON.stringify(polish.browseState));
+  if (!polish.actsVisible) throw new Error('Client Tasks row actions are hidden or off-screen at 1280×720');
+
   const screenshotPath = process.env.OFFICE_ONE_E2E_SCREENSHOT;
   if (screenshotPath) {
     await evaluate(`closePalette(); true`);
@@ -1532,6 +1569,7 @@ async function run() {
   console.log(`PASS  Electron launched with isolated data at ${root}`);
   console.log('PASS  First-run account setup completed through the real renderer');
   console.log('PASS  Company Infrastructure saves an entry, masks its password and deletes it');
+  console.log('PASS  At 1280×720 every page is in the menu, dates read 8 Dec 2026, one Escape closes Add Record, Browse opens on a client, and Client Tasks actions show');
   console.log('PASS  Login language selector controls the setup and authenticated session language');
   console.log('PASS  Authenticated pages expose no language switch and cannot override the login choice');
   console.log('PASS  Context-isolated preload IPC created and searched a knowledge item');

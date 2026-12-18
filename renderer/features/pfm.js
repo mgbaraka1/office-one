@@ -65,8 +65,7 @@ function pfmStatusPill(code) {
 }
 function pfmFmtDate(value) {
   if (!value) return '';
-  const d = new Date(value.length === 10 ? value + 'T00:00:00' : value);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString();
+  return fmtDisplayDate(value);
 }
 function pfmFees(version) {
   if (!version || version.feesMinor == null) return '';
@@ -184,6 +183,8 @@ function renderPfmClientFilter() {
 function renderPfmStatusChips(base) {
   const host = document.getElementById('pfm-status-chips');
   host.innerHTML = '';
+  // Ten chips all reading 0 over an empty page is noise: nothing to filter yet.
+  host.classList.toggle('is-empty', !base.length && !pfmFilter.statuses.length);
   const mkChip = (code, labelNode, n) => {
     const on = code ? pfmFilter.statuses.includes(code) : !pfmFilter.statuses.length;
     const b = pjMk('button', 'pfm-chip' + (on ? ' active' : ''));

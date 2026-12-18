@@ -215,7 +215,7 @@ function buildOutsRow(r) {
     warn.title = 'Some entries have no rate yet';
     unpaid.appendChild(warn);
   }
-  outsCell(tr, pjMk('span', 'pfm-muted', pfmFmtDate(r.lastEntryDate)));
+  outsCell(tr, pjMk('span', 'pfm-muted', pfmFmtDate(r.lastEntryDate) || '—'));
   return tr;
 }
 
@@ -516,7 +516,7 @@ function buildOutsProjectsSection() {
       fee.appendChild(warn);
     }
     outsCell(tr, outsUserText('span', 'pfm-fees pfm-muted', outsHours(p.totalMinutes)));
-    outsCell(tr, pjMk('span', 'pfm-muted', pfmFmtDate(p.lastEntryDate)));
+    outsCell(tr, pjMk('span', 'pfm-muted', pfmFmtDate(p.lastEntryDate) || '—'));
     body.appendChild(tr);
   });
   wrap.appendChild(table);

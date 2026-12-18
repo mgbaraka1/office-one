@@ -386,6 +386,50 @@ gate('exactly one <main> landmark wraps every module, and a skip link targets it
   count(/<main[ >]/g) === 1 && html.includes('<main id="main-content">')
   && html.includes('<a href="#main-content" class="skip-link">'));
 
+// ── Pre-demo review fixes (2026-12) ──
+const root = path.join(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+const css = read('renderer/app.css');
+const indexHtml = read('index.html');
+const rendererFiles = ['renderer/core.js', ...fs.readdirSync(path.join(root, 'renderer', 'features')).map(f => 'renderer/features/' + f)];
+// A numeric date must come from fmtDisplayDate(): a bare toLocaleDateString()
+// prints 12/08 (month first) under the en-US switch while en-GB prints 08/12.
+const bareDates = rendererFiles.flatMap(rel => read(rel).split('\n')
+  .filter(line => !/^\s*\/\//.test(line) && /toLocaleDateString\((?:\)|'en-GB'\))/.test(line)).map(line => rel + ': ' + line.trim()));
+gate('no ambiguous numeric dates: every one goes through fmtDisplayDate()', bareDates.length === 0
+  && html.includes('function fmtDisplayDate(value)'));
+gate('the sidebar has exactly one set of narrow-window width rules',
+  (css.match(/@media \(max-width: 1050px\) \{\s*#sidebar/g) || []).length === 1
+  && (css.match(/@media \(max-width: 1050px\) \{ #sidebar/g) || []).length === 0
+  && (css.match(/@media \(max-width: 1180px\) \{\s*#sidebar/g) || []).length === 1);
+gate('the menu fits a 1280×720 window (short-window sidebar rules) and its scrollbar is visible at rest',
+  /@media \(max-height: 820px\) \{[\s\S]*?\.nav-item \{ min-height: 30px/.test(css)
+  && !/\.sidebar-nav::-webkit-scrollbar-thumb \{ background: transparent/.test(css));
+gate('Client Tasks row actions stay pinned and faintly visible',
+  /\.at-col-acts \{[^}]*position: sticky/.test(css)
+  && css.includes('.at-table tbody tr td .at-acts { opacity: .5;'));
+gate('every empty state offers a primary button, not only "click + …" text',
+  (indexHtml.match(/class="empty-state"/g) || []).length === (indexHtml.match(/class="btn primary empty-cta"/g) || []).length);
+gate('New Client sits in the Clients page header, like every other page\'s New button',
+  /id="clients-topbar"[\s\S]*?id="clients-new-btn"[\s\S]*?id="clients-list-view"/.test(indexHtml)
+  && (indexHtml.match(/data-onclick="openClientCreateModal\(\)"><span data-ic="plus"><\/span>New Client/g) || []).length === 2);
+gate('Client Tasks and Internal Work headers have a New Task button',
+  indexHtml.includes('data-onclick="openClientTaskFromHeader()"') && indexHtml.includes('data-onclick="openInternalTaskFromHeader()"'));
+gate('the Add Record shortcut hint reads Ctrl N on Windows, not a Mac ⌃ glyph',
+  indexHtml.includes('Add Record <kbd>Ctrl N</kbd>') && !indexHtml.includes('⌃'));
+gate('Browse and Internal Work open on an entry, not an empty "Select a …" half-page',
+  html.includes('if (!st.selected && st.list.length) { st.selected = st.list[0].name;')
+  && html.includes('if (startDept) await selectDept(startDept.id);'));
+gate('one Escape closes a dialog whose search-select has nothing typed',
+  html.includes("else if (e.key === 'Escape' && open) { if (input.value) e.stopPropagation(); closeMenu(); }"));
+gate('chart and Browse copy built in template literals goes through cpT() (i18n blind spot 1)',
+  html.includes("cpT('avg {h}h'") && html.includes("cpT('No {noun} data yet'")
+  && i18n.includes("'avg {h}h':") && i18n.includes("'No {noun} data yet':") && i18n.includes("'client':"));
+gate('labels say Client and Work Nature, not Company and Natural',
+  !/<label>Natural<\/label>|<label>Company<\/label>/.test(indexHtml)
+  && !html.includes("label: 'Natural'") && !html.includes("mkField('Company'"));
+gate('muted text meets AA contrast on the light surfaces', /--muted: #675f52;/.test(css));
+
 let failed = 0;
 for (const r of results) {
   console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}`);

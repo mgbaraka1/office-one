@@ -706,7 +706,7 @@ function buildKnowledgeRow(item, q, onOpen, opts = {}) {
   appendHighlightedText(title, knowledgeShortTitle(item, opts.lead || 0), q);
   copy.appendChild(title);
   const subtitle = q ? knowledgeRowSubtitle(item, q) : item.summary;
-  if (subtitle) { const summary = pjMk('div', 'kh-row-summary'); summary.dir = 'auto'; appendHighlightedText(summary, subtitle, q); copy.appendChild(summary); }
+  if (subtitle) { const summary = pjMk('div', 'kh-row-summary'); summary.dir = 'auto'; if (subtitle === item.summary) summary.dataset.userContent = ''; appendHighlightedText(summary, subtitle, q); copy.appendChild(summary); }
   const meta = pjMk('div', 'kh-meta'), families = knowledgeDocumentFamilies(item.documents);
   if (item.status !== 'PUBLISHED') meta.appendChild(pjMk('span', 'kh-pill ' + item.status.toLowerCase(), knowledgeStatusLabel(item.status)));
   const clients = item.companies || [], systems = item.systems || [];
@@ -716,8 +716,13 @@ function buildKnowledgeRow(item, q, onOpen, opts = {}) {
   // Everything else (more clients or systems, the project, tags) is one quiet "+N".
   const extra = [...clients.slice(1).map(link => knowledgeLinkName('companies', link)), ...systems.slice(1).map(link => knowledgeLinkName('systems', link)),
     ...(item.projectId ? [item.projectName] : []), ...(item.tags || []).map(tag => '#' + tag)].filter(Boolean);
+  // A lone "+2" told the reader nothing: when no client/system pill leads the
+  // row, the first extra (usually a tag) is shown by name and only the rest fold.
+  if (extra.length && !clients[0] && !systems[0]) {
+    const first = pjMk('span', 'kh-pill', extra.shift()); first.dataset.userContent = ''; first.dir = 'auto'; meta.appendChild(first);
+  }
   if (extra.length) { const more = pjMk('span', 'kh-pill kh-pill-more', '+' + extra.length); more.title = extra.join(' · '); more.dataset.userContent = ''; meta.appendChild(more); }
-  meta.appendChild(pjMk('span', 'kh-row-date', 'Updated ' + new Date(item.updatedAt).toLocaleDateString()));
+  meta.appendChild(pjMk('span', 'kh-row-date', 'Updated ' + fmtDisplayDate(item.updatedAt)));
   copy.appendChild(meta);
   main.append(icon, copy);
   main.onclick = () => onOpen(main);
@@ -894,7 +899,7 @@ function buildKnowledgeDocumentFamily(item, files) {
 }
 function buildKnowledgeAttachmentHistoryRow(item, file) {
   const row = pjMk('div', 'kh-resource'), copy = pjMk('div', 'kh-resource-copy');
-  copy.append(pjMk('b', '', formatKnowledgeVersion(file.version)), pjMk('span', '', `${file.originalName} · ${fmtFileSize(file.size)} · Added ${new Date(file.uploadedAt).toLocaleDateString()}${file.exists ? '' : ' · Missing from disk'}`),
+  copy.append(pjMk('b', '', formatKnowledgeVersion(file.version)), pjMk('span', '', `${file.originalName} · ${fmtFileSize(file.size)} · Added ${fmtDisplayDate(file.uploadedAt)}${file.exists ? '' : ' · Missing from disk'}`),
     buildKnowledgeChangeNote(file));
   row.append(copy);
   if (file.exists) row.appendChild(khButton('Open file', 'small', () => openKnowledgeAttachment(file.id)));

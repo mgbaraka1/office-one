@@ -486,14 +486,14 @@ replacement files before closing SQLite.
 ## 7. Pages & navigation
 
 Sidebar (`switchModule(name)` toggles `#module-<name>`). Pages that cover both
-sides of the work lead the list ungrouped; everything else is filed under
-**Internal** (the company's own work and assets) or **External** (clients and
-other outside parties):
+sides of the work lead the list under **Workspace**; everything else is filed
+under **Internal** (the company's own work, assets and the people it pays) or
+**External** (clients and their work):
 
 | Group | Module | Page |
 |---|---|---|
-| *(ungrouped, first)* | `analytics` | **Overview** (default landing page) |
-| | `timesheet` | **Today** — the daily timesheet, client and internal sessions alike |
+| Workspace | `analytics` | **Overview** (default landing page) |
+| | `timesheet` | **Timesheet** — the daily timesheet, client and internal sessions alike |
 | | `reports` | **Reports** |
 | Internal | `internal-tasks` | **Internal Work** (by department) |
 | | `subscriptions` | **Subscriptions** |
@@ -501,10 +501,15 @@ other outside parties):
 | | `infrastructure` | **Infrastructure** — Company Infrastructure |
 | | `templates` | **Templates** |
 | | `knowledge` | **Knowledge Hub** |
+| | `outsource` | **Outsource** — external resources, their projects, hours, rates and statements |
 | External | `clients` | **Clients** |
 | | `all-tasks` | **Client Tasks** |
+| | `browse` | **Browse** — read-only Clients / Systems / Work Nature roll-ups |
 | | `pfm` | **Project & Finance** — Offers & CRs |
-| | `outsource` | **Outsource** — external resources, their projects, hours, rates and statements |
+
+Master/detail pages (**Browse**, **Internal Work** → By Department) open on an
+entry — the last one viewed, else the first client / the busiest department —
+never on an empty "Select a …" pane.
 
 Above `.sidebar-nav` sit the brand row — the app icon inlined as SVG in
 `.brand-mark`, the same artwork as `build/icon.svg`, so the two must be kept in
@@ -513,7 +518,7 @@ record is created on the page that owns it, and `test/ui-ux-smoke.js` guards
 against the hub coming back.
 
 `projects` (a single project's detail page) has **no sidebar entry** and is
-reached only by deep link. `browse` (read-only Companies/Systems roll-ups) sits
+reached only by deep link. `browse` (read-only Clients/Systems/Work Nature roll-ups) sits
 in the External group, above Project & Finance; `PAL_PAGES` in `shell.js` lists it too.
 
 **Hiding pages (Settings → Pages).** Each account can switch off pages it does
@@ -535,7 +540,7 @@ other pages, in two ways:
 `switchModule()` sends a hidden page to the Overview, so a stale link can never
 open one. **A new page** needs an entry in both `HIDEABLE_PAGES` lists (`db.js`
 and `core.js`), a rule in `app.css`, and its features tagged wherever they show
-up outside the page. The Today page's Client / Internal choice is not hidden
+up outside the page. The Timesheet page's Client / Internal choice is not hidden
 with Client Tasks or Internal Work: both kinds of session still need logging.
 
 **Client detail tabs** (`CLIENT_DETAIL_TYPES` in `renderer/features/clients.js`):
@@ -622,7 +627,11 @@ through `webFrame.setZoomFactor` (preload clamps it to 0.5–2).
 - **Auto-save is a 300 ms debounce** in every module; never block the UI on a write.
 - **Reuse the shared helpers.** In `core.js`: `esc()` (escape *all* user content
   into HTML), `toast()`, `textMatch()`, `buildSearchSelect()`, `hydrateIcons()`,
-  `ic()`. In `features/timesheet.js`: `showDeleteConfirm()`, `switchModule()`. In
+  `ic()`, and `fmtDisplayDate()` — the **only** human-readable date format
+  ("18 Dec 2026", Arabic month names in Arabic). Never a bare
+  `toLocaleDateString()`: the `--lang en-US` switch makes it month-first while
+  `en-GB` is day-first, and the app once showed both; `test/ui-ux-smoke.js`
+  fails on either form. Tables keep ISO `YYYY-MM-DD` from `fmt()`. In `features/timesheet.js`: `showDeleteConfirm()`, `switchModule()`. In
   `db.js`: `tx()`, `safeParse()`, `resolveInside()`, the `lk*` lookup helpers.
 - **No inline event attributes.** Markup uses `data-onclick` / `data-onchange` /
   `data-oninput` / `data-onsubmit`, parsed by `renderer/event-delegation.js`. It
@@ -631,6 +640,17 @@ through `webFrame.setZoomFactor` (preload clamps it to 0.5–2).
 - **Every modal gets a focus trap and initial focus for free** via
   `watchModalFocusTraps()`. Similarly `watchAriaLabels()` / `syncControlSemantics()`
   give dynamically created controls their names/roles/state automatically.
+- **One page chrome.** Every page header is title tile + title + subtitle on the
+  start side and the page's search and primary **New …** button on the end side
+  (`.topbar-right`); every `.empty-state` carries a `.btn.primary.empty-cta` that
+  runs the same action as that header button. The shared chrome (title tile,
+  header/list search fields, uppercase table captions, empty states) is styled
+  once, in the **FINAL POLISH** block at the end of `app.css` — restyle it there
+  rather than adding another pass. The sidebar's narrow (≤1050 px) and short
+  (≤820 px tall) rules live in one place beside the SIDEBAR block; a 1280×720
+  window shows the whole menu, which the e2e checks.
+- **Search-select and Escape.** The picker opens on focus; with nothing typed,
+  Escape closes the picker *and* lets the dialog close, so one press leaves.
 - **Design tokens only.** Colors, radii, spacing, shadows and transitions come from
   `:root` custom properties. The one deliberate exception: the Reports/Overview PDF
   template builders render into an isolated print document with no access to the

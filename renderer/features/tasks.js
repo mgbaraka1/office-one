@@ -629,7 +629,7 @@ function renderTaskDetail(t) {
     // a leading Date column.
     table.innerHTML = '<thead><tr>' +
       '<th class="tsg-col-date">Date</th><th class="tsg-col-time">Time</th>' +
-      '<th class="tsg-col-natural">Natural</th><th>Description</th>' +
+      '<th class="tsg-col-natural">Work Nature</th><th>Description</th>' +
       '<th class="tsg-col-num">Minutes</th>' +
       '<th class="tsg-col-actions"></th></tr></thead><tbody></tbody><tfoot></tfoot>';
     const tb = table.querySelector('tbody');
@@ -1395,7 +1395,7 @@ function buildLinkedTaskCard(t, handlers) {
     // The first four columns size to their content (see .pj-sessions in app.css);
     // "What was done" takes the rest and is the only one that wraps.
     table.innerHTML = '<thead><tr>' +
-      '<th>Date</th><th>Time</th><th>Natural</th>' +
+      '<th>Date</th><th>Time</th><th>Work Nature</th>' +
       '<th style="text-align:right">Min</th><th class="pj-sessions-desc">What was done</th>' +
       '<th style="width:44px"></th></tr></thead><tbody></tbody>';
     const tb = table.querySelector('tbody');
@@ -1791,7 +1791,7 @@ function renderAllTasksPanel() {
 
   // Company / System changes narrow the Project list to related projects first.
   const onScopeChange = () => { refreshAllTasksProjectOptions(); renderAllTasksCards(); };
-  bar.appendChild(mkField('Company', mkSelect('at-company', 'All companies',
+  bar.appendChild(mkField('Client', mkSelect('at-company', 'All clients',
     lkOptions('COMPANY').map(o => ({ value: o.label, label: companyDisplayName(o) })), onScopeChange)));
   bar.appendChild(mkField('System', mkSelect('at-system', 'All systems',
     lkOptions('SYSTEM').map(o => ({ value: o.label, label: lookupDisplayName(o) })), onScopeChange)));
@@ -2142,7 +2142,11 @@ async function initInternalTasksModule() {
   catch { toast('Could not load departments'); return; }
   if (!Array.isArray(deptList)) deptList = [];
   renderDeptList();
-  if (currentDept) await selectDept(currentDept.id);
+  // Open on a department rather than an empty "Select a department" panel:
+  // the last one viewed, else the busiest, else the first.
+  const startDept = currentDept
+    || deptList.reduce((best, d) => (!best || (d.taskCount || 0) > (best.taskCount || 0) ? d : best), null);
+  if (startDept) await selectDept(startDept.id);
   else renderDeptTasksPanel(null);
 }
 
@@ -2241,6 +2245,14 @@ function renderDeptTasksPanel(dept) {
     })));
   }
   host.appendChild(tasksSec);
+}
+
+// The page header's "New Task" — the same dialogs Ctrl+N opens, wired to
+// refresh the list the user is looking at.
+function openClientTaskFromHeader() { openBacklogModal(null, { onSaved: reloadAllTasksModule }); }
+function openInternalTaskFromHeader() {
+  if (internalWorkView === 'department' && currentDept) { openDeptNewTask(); return; }
+  openInternalTaskModal(null, { onSaved: internalWorkView === 'all' ? reloadInternalWorkAll : reloadCurrentDept });
 }
 
 function openDeptNewTask() {

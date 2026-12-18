@@ -244,7 +244,7 @@ function buildTaskGroupCard(g, origIdxOf) {
   const table = document.createElement('table');
   table.innerHTML = '<thead><tr>' +
     '<th class="tsg-col-time">Time</th>' +
-    '<th class="tsg-col-natural">Natural</th>' +
+    '<th class="tsg-col-natural">Work Nature</th>' +
     '<th>Description</th>' +
     '<th class="tsg-col-num">Minutes</th>' +
     '<th class="tsg-col-num">Hours</th>' +

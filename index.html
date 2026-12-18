@@ -396,12 +396,9 @@
 <!-- ══ REPORTS MODULE ══ -->
 <div id="module-reports" class="app-module">
   <div id="reports-topbar" class="page-header">
-    <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="file-text"></span>Reports</span><span class="page-sub">Generate polished work records</span></div>
+    <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="file-text"></span>Reports</span><span class="page-sub">Ready-to-share PDFs — a preview opens first</span></div>
   </div>
   <div class="rmod-scroll">
-    <div class="rmod-intro">
-      <p>Generate ready-to-share PDF reports. A preview opens first — then Print or Save as PDF.</p>
-    </div>
     <div class="rmod-grid">
       <div class="rmod-card">
         <div class="rmod-card-head">
@@ -502,7 +499,7 @@
     <div class="topbar-right">
       <span id="save-status"></span>
       <button class="btn today-btn" id="btn-today" data-onclick="goToday()"><span data-ic="calendar-check"></span>Today</button>
-      <button class="btn primary" data-onclick="openModal()"><span data-ic="plus"></span>Add Record <kbd>⌃N</kbd></button>
+      <button class="btn primary" data-onclick="openModal()"><span data-ic="plus"></span>Add Record <kbd>Ctrl N</kbd></button>
     </div>
   </div>
 
@@ -556,6 +553,7 @@
       <div class="empty-state-inner">
         <span data-ic="clipboard-list"></span>
         <p>No records yet — click <strong>+ Add Record</strong> to start</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openModal()"><span data-ic="plus"></span>Add Record</button>
       </div>
     </div>
   </div>
@@ -623,7 +621,7 @@
         </div>
         <div class="form-row" id="f-clientfields-row">
           <div class="form-group">
-            <label>Company</label>
+            <label>Client</label>
             <select id="f-company"></select>
           </div>
           <div class="form-group">
@@ -687,7 +685,7 @@
             <select id="f-time"></select>
           </div>
           <div class="form-group">
-            <label>Natural</label>
+            <label>Work Nature</label>
             <select id="f-natural"></select>
           </div>
         </div>
@@ -782,6 +780,7 @@
       <div class="empty-state-inner">
         <span data-ic="credit-card"></span>
         <p>No subscriptions yet — click <strong>+ Add Subscription</strong> to start tracking</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openSubModal()"><span data-ic="plus"></span>Add Subscription</button>
       </div>
     </div>
   </div>
@@ -792,7 +791,7 @@
   <div class="page-header">
     <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="compass"></span>Browse</span><span class="page-sub">Explore work across every dimension</span></div>
     <div class="seg-ctl" id="browse-kind-ctl">
-      <button class="seg-btn active" data-kind="companies" data-onclick="setBrowseKind('companies')"><span data-ic="building-2"></span>Companies</button>
+      <button class="seg-btn active" data-kind="companies" data-onclick="setBrowseKind('companies')"><span data-ic="building-2"></span>Clients</button>
       <button class="seg-btn" data-kind="systems" data-onclick="setBrowseKind('systems')"><span data-ic="folder"></span>Systems</button>
       <button class="seg-btn" data-kind="natures" data-onclick="setBrowseKind('natures')"><span data-ic="tag"></span>Work Nature</button>
     </div>
@@ -802,7 +801,7 @@
   <div class="cp-body" id="browse-body-companies">
     <div class="cp-list-panel">
       <div class="cp-list-search">
-        <input type="text" id="companies-search" class="mod-search" placeholder="Search companies…" data-oninput="renderCatList('companies')">
+        <input type="text" id="companies-search" class="mod-search" placeholder="Search clients…" data-oninput="renderCatList('companies')">
       </div>
       <div class="cp-list" id="companies-list"></div>
     </div>
@@ -856,6 +855,9 @@
 <div id="module-all-tasks" class="app-module">
   <div class="page-header">
     <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="list"></span>Client Tasks</span><span class="page-sub">Plan, track and continue client work</span></div>
+    <div class="topbar-right">
+      <button type="button" class="btn primary" data-onclick="openClientTaskFromHeader()"><span data-ic="plus"></span>New Task</button>
+    </div>
   </div>
   <div class="cp-records-panel" id="at-panel" style="width:100%"></div>
 </div>
@@ -871,6 +873,9 @@
     <div class="seg-ctl" id="iw-view-ctl">
       <button type="button" class="seg-btn active" data-view="department" data-onclick="setInternalWorkView('department')">By Department</button>
       <button type="button" class="seg-btn" data-view="all" data-onclick="setInternalWorkView('all')">All Internal</button>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn primary" data-onclick="openInternalTaskFromHeader()"><span data-ic="plus"></span>New Task</button>
     </div>
   </div>
   <div class="cp-body" id="iw-view-department">
@@ -1058,6 +1063,7 @@
       <div class="empty-state-inner">
         <span data-ic="folder-check"></span>
         <p>No company documents yet — click <strong>+ New Document</strong> to add one</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openCompanyDocModal()"><span data-ic="plus"></span>New Document</button>
       </div>
     </div>
   </div>
@@ -1147,6 +1153,7 @@
       <div class="empty-state-inner">
         <span data-ic="server"></span>
         <p>No entries yet — click <strong>+ New Entry</strong> to save an access detail</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openInfrastructureModal()"><span data-ic="plus"></span>New Entry</button>
       </div>
     </div>
   </div>
@@ -1219,6 +1226,7 @@
       <div class="empty-state-inner">
         <span data-ic="layout-template"></span>
         <p>No templates yet — click <strong>+ New Template</strong> to add a template</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openTemplateModal()"><span data-ic="plus"></span>New Template</button>
       </div>
     </div>
   </div>
@@ -1315,6 +1323,7 @@
       <div class="empty-state-inner">
         <span data-ic="briefcase"></span>
         <p>No offers or CRs yet — click <strong>+ New Offer</strong> to add one</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openPfmNew('OFFER')"><span data-ic="plus"></span>New Offer</button>
       </div>
     </div>
   </div>
@@ -1354,6 +1363,7 @@
       <div class="empty-state-inner">
         <span data-ic="users"></span>
         <p>No resources yet. Click <strong>+ New Resource</strong> to add the first one.</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openOutsNew()"><span data-ic="plus"></span>New Resource</button>
       </div>
     </div>
   </div>
@@ -1676,6 +1686,10 @@
 <div id="module-clients" class="app-module">
   <div id="clients-topbar" class="page-header">
     <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="layers"></span>Clients</span><span class="page-sub">Projects, access, infrastructure and systems</span></div>
+    <!-- Same place as every other page's "New" button: the header's end. -->
+    <div class="topbar-right">
+      <button type="button" class="btn primary" id="clients-new-btn" data-onclick="openClientCreateModal()"><span data-ic="plus"></span>New Client</button>
+    </div>
   </div>
 
   <!-- List view: every active COMPANY lookup, as cards. The large search bar
@@ -1704,7 +1718,6 @@
         <button type="button" class="seg-btn" data-sort="desc" data-onclick="setClientsSort('desc')">Z–A</button>
       </div>
       <button type="button" class="btn" id="clients-arrange-btn" data-onclick="toggleClientsArrange()"><span data-ic="rows-3"></span>Arrange</button>
-      <button type="button" class="btn primary" data-onclick="openClientCreateModal()"><span data-ic="plus"></span>New Client</button>
     </div>
     <div class="tpl-list" id="clients-grid"></div>
     <div id="clients-web" class="cl-web" hidden></div>
@@ -1713,6 +1726,7 @@
       <div class="empty-state-inner">
         <span data-ic="layers"></span>
         <p>No clients yet — click <strong>+ New Client</strong> to add one</p>
+        <button type="button" class="btn primary empty-cta" data-onclick="openClientCreateModal()"><span data-ic="plus"></span>New Client</button>
       </div>
     </div>
   </div>
@@ -2351,7 +2365,7 @@
             <select id="sm-time"></select>
           </div>
           <div class="form-group">
-            <label>Natural</label>
+            <label>Work Nature</label>
             <select id="sm-natural"></select>
           </div>
         </div>
@@ -2470,7 +2484,7 @@
            created/renamed/archived/reordered on the Clients page instead. -->
       <button class="stab" data-tab="catalogMap"    data-onclick="switchTab(this)"><span class="stab-icon" data-ic="layout-dashboard"></span> Catalog Map</button>
       <button class="stab" data-tab="systems"       data-onclick="switchTab(this)"><span class="stab-icon" data-ic="folder"></span> Systems</button>
-      <button class="stab" data-tab="natural"       data-onclick="switchTab(this)"><span class="stab-icon" data-ic="tag"></span> Natural</button>
+      <button class="stab" data-tab="natural"       data-onclick="switchTab(this)"><span class="stab-icon" data-ic="tag"></span> Work Nature</button>
       <button class="stab" data-tab="timeType"      data-onclick="switchTab(this)"><span class="stab-icon" data-ic="alarm-clock"></span> Time Type</button>
       <button class="stab" data-tab="status"        data-onclick="switchTab(this)"><span class="stab-icon" data-ic="flag"></span> Status</button>
       <button class="stab" data-tab="currency"      data-onclick="switchTab(this)"><span class="stab-icon" data-ic="credit-card"></span> Currency</button>
@@ -2738,7 +2752,7 @@
         <div class="modal-tasksection-head"><span data-ic="clipboard-list"></span>Task Details</div>
         <div class="form-row">
           <div class="form-group">
-            <label>Company</label>
+            <label>Client</label>
             <select id="b-company"></select>
           </div>
           <div class="form-group">
@@ -3067,7 +3081,7 @@
       <div class="howthinks-journeys">
         <div class="howthinks-journey">
           <div class="howthinks-journey-title"><span data-ic="rotate-ccw"></span>Continue something you worked on recently</div>
-          <div class="howthinks-journey-path">Press <kbd>Ctrl K</kbd>, type the task's name and pick it → fill in Time Type, Natural, Minutes → Save. Or <b>+ Add Record</b> → <b>Existing Task</b>.</div>
+          <div class="howthinks-journey-path">Press <kbd>Ctrl K</kbd>, type the task's name and pick it → fill in Time Type, Work Nature, Minutes → Save. Or <b>+ Add Record</b> → <b>Existing Task</b>.</div>
         </div>
         <div class="howthinks-journey">
           <div class="howthinks-journey-title"><span data-ic="plus"></span>Start brand-new client/system work</div>
