@@ -1325,6 +1325,7 @@ document.addEventListener('keydown', e => {
       else if (activeModule === 'clients' || activeModule === 'projects') openProjectModal();
       else if (activeModule === 'companydocs')   openCompanyDocModal();
       else if (activeModule === 'templates')     openTemplateModal();
+      else if (activeModule === 'infrastructure') openInfrastructureModal();
       else if (activeModule === 'knowledge')     openKnowledgeEditor();
       else if (activeModule === 'all-tasks')     openBacklogModal();
       else if (activeModule === 'internal-tasks') openInternalTaskModal();
@@ -2674,6 +2675,9 @@ function switchModule(name) {
   } else if (name === 'templates') {
     setAppTitle('Templates');
     initTemplatesModule();
+  } else if (name === 'infrastructure') {
+    setAppTitle('Company Infrastructure');
+    initInfrastructureModule();
   } else if (name === 'pfm') {
     setAppTitle('Project & Finance');
     initPfmModule();

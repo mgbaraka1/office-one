@@ -30,7 +30,7 @@ const outsCan = (s, action) => WORKFLOWS.can(OUTS_ST, s.status, action);
 // table under one of these category discriminators. The renderer fetches options
 // per-category and stores a stable `code` (logic fields) or display `label`
 // (company/system/activity) — never a hardcoded string.
-const LOOKUP_CATEGORIES = ['COMPANY', 'SYSTEM', 'ACTIVITY_TYPE', 'TIME_TYPE', 'ENTRY_STATUS', 'CURRENCY', 'BILLING_CYCLE', 'PROJECT_STATUS', 'COMPANY_DOCUMENT_CATEGORY', 'TEMPLATE_CATEGORY', 'KNOWLEDGE_TYPE', 'DEPARTMENT', 'TASK_SOURCE_TYPE', 'SERVER_ROLE', 'PFM_STATUS'];
+const LOOKUP_CATEGORIES = ['COMPANY', 'SYSTEM', 'ACTIVITY_TYPE', 'TIME_TYPE', 'ENTRY_STATUS', 'CURRENCY', 'BILLING_CYCLE', 'PROJECT_STATUS', 'COMPANY_DOCUMENT_CATEGORY', 'TEMPLATE_CATEGORY', 'KNOWLEDGE_TYPE', 'DEPARTMENT', 'TASK_SOURCE_TYPE', 'SERVER_ROLE', 'PFM_STATUS', 'INFRA_TYPE'];
 
 let db;          // DatabaseSync instance
 let userDataDir; // resolved userData folder (backups, db file)
@@ -345,10 +345,13 @@ function runMaintenance() {
   try { pfmPurged = purgeDeletedPfmRecords(); }
   catch (err) { console.error('[maintenance] pfm purge failed:', String(err?.message || err)); }
   const pfmFiles = sweepOrphanPfmFiles(); // after the purge, so purged rows' bytes go too
+  let infrastructurePurged = null;
+  try { infrastructurePurged = purgeDeletedInfrastructureEntries(); }
+  catch (err) { console.error('[maintenance] infrastructure purge failed:', String(err?.message || err)); }
   let outsPurged = null;
   try { outsPurged = purgeDeletedOutsRecords(); }
   catch (err) { console.error('[maintenance] outsource purge failed:', String(err?.message || err)); }
-  _lastOrphanSweepReport = { projectIds, companyDocumentIds, knowledgeItemIds, pfmPurged, pfmFiles, outsPurged, backup, ranAt: new Date().toISOString() };
+  _lastOrphanSweepReport = { projectIds, companyDocumentIds, knowledgeItemIds, pfmPurged, pfmFiles, outsPurged, infrastructurePurged, backup, ranAt: new Date().toISOString() };
   return _lastOrphanSweepReport;
 }
 // A lookup with no access rows is global. Once any access row exists it is
@@ -1147,6 +1150,7 @@ const LOOKUP_TEXT_REFERENCES = {
   PROJECT_STATUS:            ['SELECT status AS v, COUNT(*) AS n FROM projects GROUP BY status'],
   COMPANY_DOCUMENT_CATEGORY: ["SELECT category AS v, COUNT(*) AS n FROM company_documents WHERE kind = 'DOCUMENT' AND category IS NOT NULL GROUP BY category"],
   TEMPLATE_CATEGORY:         ["SELECT category AS v, COUNT(*) AS n FROM company_documents WHERE kind = 'TEMPLATE' AND category IS NOT NULL GROUP BY category"],
+  INFRA_TYPE:                ["SELECT type AS v, COUNT(*) AS n FROM infrastructure_entries WHERE type != '' GROUP BY type"],
   CURRENCY:                  ["SELECT value AS v, COUNT(*) AS n FROM user_settings WHERE key IN ('subscriptions_default_currency', 'salary_currency') GROUP BY value"],
 };
 
@@ -1990,6 +1994,106 @@ function restoreCompanyDocumentFile(userId, oldId, newId, fileMeta) {
         fileMeta.mimeType || TEMPLATE_DOC_TYPES[fileExt(relPath)] || '', fileMeta.uploadedAt || new Date().toISOString(),
         new Date().toISOString(), newId, userId);
   return { ok: true, document: getCompanyDocument(userId, newId) };
+}
+
+// ── Company Infrastructure (migration 082) ──────────────────────────────────
+// The company's own access details (VPNs, jump servers, consoles, VMs) on an
+// Internal page. `password` is a credential column (CREDENTIAL_COLUMNS): it is
+// encrypted on write, read through readCredential() so a value this machine
+// cannot open is reported as unreadable rather than shown, and an UPDATE goes
+// through nextCredentialValue() so an unrelated edit never wipes it.
+// Delete stamps deleted_at (the renderer's 5 s undo window); restore clears it;
+// purge removes only an already-deleted row, and runMaintenance() purges any
+// that outlived a closed app. Writes return { ok, entry } / { ok:false, error }.
+const INFRA_LIMITS = { name: 200, host: 500, username: 300, password: 1000, notes: 5000 };
+
+function infrastructureEntryToApi(r) {
+  const pw = readCredential(r.password);
+  return {
+    id: r.id, name: r.name, type: r.type || '', host: r.host || '', username: r.username || '',
+    password: pw.value, passwordUnreadable: pw.unreadable, notes: r.notes || '',
+    sortOrder: r.sort_order, createdAt: r.created_at, updatedAt: r.updated_at,
+  };
+}
+function infrastructureOwnedRow(userId, id, { deleted = false } = {}) {
+  return db.prepare(
+    `SELECT * FROM infrastructure_entries WHERE id = ? AND user_id = ? AND deleted_at IS ${deleted ? 'NOT ' : ''}NULL`
+  ).get(Number(id), userId) || null;
+}
+// Trimmed, length-checked fields, or { error }. The type is stored as its
+// lookup CODE; an unknown one is refused rather than silently dropped.
+function infrastructureFields(data) {
+  const text = key => String(data?.[key] ?? '').trim();
+  const out = {
+    name: text('name'), host: text('host'), username: text('username'),
+    // A password is kept exactly as typed: leading/trailing spaces can be real.
+    password: String(data?.password ?? ''), notes: String(data?.notes ?? '').trim(),
+  };
+  if (!out.name) return { error: 'A name is required' };
+  for (const [key, max] of Object.entries(INFRA_LIMITS)) {
+    if (out[key].length > max) return { error: `The ${key} is too long` };
+  }
+  const rawType = text('type');
+  if (rawType) {
+    const id = lkId('INFRA_TYPE', rawType);
+    if (id == null) return { error: 'Choose a type from the list' };
+    out.type = lkCode(id);
+  } else out.type = '';
+  return out;
+}
+
+function listInfrastructureEntries(userId) {
+  return db.prepare(
+    'SELECT * FROM infrastructure_entries WHERE user_id = ? AND deleted_at IS NULL ORDER BY sort_order, name COLLATE NOCASE, id'
+  ).all(userId).map(infrastructureEntryToApi);
+}
+function createInfrastructureEntry(userId, data) {
+  const f = infrastructureFields(data);
+  if (f.error) return { ok: false, error: f.error };
+  let password;
+  try { password = encryptCredentialValue(f.password); }
+  catch (err) { return { ok: false, error: err.message }; }
+  const now = new Date().toISOString();
+  const id = Number(db.prepare(
+    `INSERT INTO infrastructure_entries(user_id, name, type, host, username, password, notes, sort_order, created_at, updated_at)
+     VALUES(?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+  ).run(userId, f.name, f.type, f.host, f.username, password, f.notes, now, now).lastInsertRowid);
+  return { ok: true, entry: infrastructureEntryToApi(infrastructureOwnedRow(userId, id)) };
+}
+function updateInfrastructureEntry(userId, id, data) {
+  const before = infrastructureOwnedRow(userId, id);
+  if (!before) return { ok: false, error: 'Entry not found' };
+  const f = infrastructureFields(data);
+  if (f.error) return { ok: false, error: f.error };
+  let password;
+  try { password = nextCredentialValue(before.password, f.password); }
+  catch (err) { return { ok: false, error: err.message }; }
+  db.prepare(
+    `UPDATE infrastructure_entries SET name = ?, type = ?, host = ?, username = ?, password = ?, notes = ?, updated_at = ?
+      WHERE id = ? AND user_id = ?`
+  ).run(f.name, f.type, f.host, f.username, password, f.notes, new Date().toISOString(), before.id, userId);
+  return { ok: true, entry: infrastructureEntryToApi(infrastructureOwnedRow(userId, before.id)) };
+}
+function deleteInfrastructureEntry(userId, id) {
+  const before = infrastructureOwnedRow(userId, id);
+  if (!before) return { ok: false, error: 'Entry not found' };
+  db.prepare('UPDATE infrastructure_entries SET deleted_at = ? WHERE id = ? AND user_id = ?')
+    .run(new Date().toISOString(), before.id, userId);
+  return { ok: true };
+}
+function restoreInfrastructureEntry(userId, id) {
+  const before = infrastructureOwnedRow(userId, id, { deleted: true });
+  if (!before) return { ok: false, error: 'Entry not found' };
+  db.prepare('UPDATE infrastructure_entries SET deleted_at = NULL WHERE id = ? AND user_id = ?').run(before.id, userId);
+  return { ok: true, entry: infrastructureEntryToApi(infrastructureOwnedRow(userId, before.id)) };
+}
+function purgeInfrastructureEntry(userId, id) {
+  const changes = db.prepare('DELETE FROM infrastructure_entries WHERE id = ? AND user_id = ? AND deleted_at IS NOT NULL')
+    .run(Number(id), userId).changes;
+  return { ok: changes > 0 };
+}
+function purgeDeletedInfrastructureEntries() {
+  return db.prepare('DELETE FROM infrastructure_entries WHERE deleted_at IS NOT NULL').run().changes;
 }
 
 // ── Knowledge Hub ────────────────────────────────────────────────────────────
@@ -3733,7 +3837,7 @@ function normalizeWeekendDays(raw) {
   return [...new Set(parts.map(Number))].sort((a, b) => a - b).join(',');
 }
 const HIDEABLE_PAGES = ['timesheet', 'reports', 'internal-tasks', 'subscriptions', 'companydocs',
-  'templates', 'knowledge', 'outsource', 'clients', 'all-tasks', 'pfm'];
+  'infrastructure', 'templates', 'knowledge', 'outsource', 'clients', 'all-tasks', 'pfm'];
 // The canonical stored form (known keys, no repeats, in menu order), or null
 // when the value names a page that does not exist.
 function normalizeHiddenPages(raw) {
@@ -4660,6 +4764,8 @@ const CREDENTIAL_COLUMNS = [
   // any legacy plaintext credential that outlived its section.
   ['client_external_services', ['secret_key']],
   ['client_internal_systems', ['password', 'secret_key']],
+  // Company Infrastructure (migration 082): the company's own access details.
+  ['infrastructure_entries', ['password']],
 ];
 // A backup or bundle taken before migration 071 has no
 // client_databases.connection_string; the passes over such a file skip it.
@@ -7949,6 +8055,8 @@ function purgeDeletedOutsRecords() {
 }
 
 module.exports = {
+  listInfrastructureEntries, createInfrastructureEntry, updateInfrastructureEntry,
+  deleteInfrastructureEntry, restoreInfrastructureEntry, purgeInfrastructureEntry,
 
   LOOKUP_CATEGORIES, LOOKUP_MERGE_TARGETS, DB_FILENAME, USER_DATA_ENTRIES,
   USER_DATA_KEY_ENTRY, carryOverLegacyUserData, openConnection, applyMigrations,

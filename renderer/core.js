@@ -499,6 +499,8 @@ const HIDEABLE_PAGES = [
   { key: 'companydocs',    group: 'Internal',  icon: 'folder-check',    label: 'Company Docs',
     about: 'The company\'s own documents and when they renew.',
     alsoHides: 'Also hides their renewals on the Overview.' },
+  { key: 'infrastructure', group: 'Internal',  icon: 'server',          label: 'Infrastructure',
+    about: 'The company\'s own VPNs, servers and consoles, with encrypted passwords.' },
   { key: 'templates',      group: 'Internal',  icon: 'layout-template', label: 'Templates',
     about: 'Reusable files to start new work from.' },
   { key: 'knowledge',      group: 'Internal',  icon: 'book-open',       label: 'Knowledge Hub',

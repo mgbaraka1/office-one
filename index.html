@@ -181,6 +181,9 @@
     <button class="nav-item" data-module="companydocs" data-onclick="switchModule('companydocs')" title="Company Documents" data-page-feature="companydocs">
       <span class="nav-icon" data-ic="folder-check"></span><span class="nav-label">Company Docs</span><span class="nav-badge" id="nav-badge-companydocs"></span>
     </button>
+    <button class="nav-item" data-module="infrastructure" data-onclick="switchModule('infrastructure')" title="Company Infrastructure" data-page-feature="infrastructure">
+      <span class="nav-icon" data-ic="server"></span><span class="nav-label">Infrastructure</span>
+    </button>
     <button class="nav-item" data-module="templates" data-onclick="switchModule('templates')" title="Templates" data-page-feature="templates">
       <span class="nav-icon" data-ic="layout-template"></span><span class="nav-label">Templates</span>
     </button>
@@ -889,8 +892,6 @@
     <button type="button" class="btn kh-back-btn" id="kh-back-btn" hidden data-onclick="goBackFromKnowledge()"><span data-ic="arrow-left"></span><span>Back</span><span class="kh-back-name" id="kh-back-name" data-user-content></span></button>
     <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="book-open"></span>Knowledge Hub</span><span class="page-sub">Your searchable work memory</span></div>
     <div class="topbar-right">
-      <label class="sr-only" for="kh-search">Search Knowledge Hub</label>
-      <input type="search" id="kh-search" class="mod-search" placeholder="Search titles, clients, systems, documents, or tags…" data-oninput="renderKnowledgeList()">
       <button class="btn" id="kh-import-btn" data-onclick="openCodeNoteImport()" title="Add many Markdown notes at once"><span data-ic="upload"></span>Import .md</button>
       <button class="btn primary" id="kh-create-btn" data-onclick="openKnowledgeEditor()"><span data-ic="plus"></span>New item</button>
     </div>
@@ -898,8 +899,11 @@
   <div id="kh-list-view" class="kh-shell">
     <aside class="kh-filters" id="kh-filters"></aside>
     <div class="kh-main">
-      <div class="kh-summary"><span id="kh-result-count" role="status"></span><div class="kh-summary-actions"><div class="seg-ctl" id="kh-view-ctl" role="group" aria-label="Show knowledge as"><button type="button" class="seg-btn active" data-view="list" aria-pressed="true" data-onclick="setKnowledgeView('list')"><span data-ic="rows-3"></span>List</button><button type="button" class="seg-btn" data-view="wheel" aria-pressed="false" data-onclick="setKnowledgeView('wheel')"><span data-ic="share-2"></span>Wheel</button><button type="button" class="seg-btn" data-view="map" aria-pressed="false" data-onclick="setKnowledgeView('map')"><span data-ic="orbit"></span>Map</button></div><span id="kh-zip-slot"></span><label><span class="sr-only">Sort knowledge items</span><select id="kh-sort" class="kh-sort" aria-label="Sort knowledge items" data-onchange="renderKnowledgeList()"><option value="updated">Recently updated</option><option value="title">Title</option><option value="documents">Most documents</option><option value="created">Recently created</option></select></label></div></div>
+      <!-- The one search box: titles, clients, systems, file names and note text. -->
+      <div class="kh-searchbar"><span class="kh-searchbar-icon" data-ic="search"></span><label class="sr-only" for="kh-search">Search Knowledge Hub</label><input type="search" id="kh-search" placeholder="Search anything: title, client, system, file name or text…" data-oninput="renderKnowledgeList()" autocomplete="off"></div>
+      <div class="kh-summary"><span id="kh-result-count" role="status"></span><div class="kh-summary-actions"><button type="button" class="btn small" id="kh-view-back" hidden data-onclick="setKnowledgeView('list')"><span data-ic="rows-3"></span>Back to list</button><span id="kh-more-slot"></span><label><span class="sr-only">Sort knowledge items</span><select id="kh-sort" class="kh-sort" aria-label="Sort knowledge items" data-onchange="renderKnowledgeList()"><option value="updated">Recently updated</option><option value="title">Title</option><option value="documents">Most documents</option><option value="created">Recently created</option></select></label></div></div>
       <div id="kh-active-filters" class="kh-active-filters" aria-label="Active filters"></div>
+      <div id="kh-common-lead" class="kh-common-lead" hidden></div>
       <div id="kh-list" class="kh-list"></div>
       <div id="kh-wheel" class="kh-wheel" hidden></div>
       <div id="kh-map" class="kh-wheel kh-map" hidden></div>
@@ -1125,6 +1129,78 @@
 <div id="companydoc-undo-toast" role="status" aria-live="polite">
   <span>Document deleted</span>
   <button id="companydoc-undo-toast-btn" data-onclick="undoDeleteCompanyDoc()">Undo</button>
+</div>
+
+<!-- ══ COMPANY INFRASTRUCTURE MODULE ══ -->
+<div id="module-infrastructure" class="app-module">
+  <div id="infra-topbar" class="page-header">
+    <div class="page-heading"><span class="page-title"><span class="ti-ic" data-ic="server"></span>Company Infrastructure</span><span class="page-sub">VPNs, servers and consoles the company runs — passwords are encrypted</span></div>
+    <div class="topbar-right">
+      <input type="text" id="infra-filter" class="mod-search" placeholder="Search infrastructure…" data-oninput="applyInfrastructureFilter()">
+      <button class="btn primary" data-onclick="openInfrastructureModal()"><span data-ic="plus"></span>New Entry</button>
+    </div>
+  </div>
+  <div class="pj-scroll">
+    <div class="pfm-chips" id="infra-chips" hidden></div>
+    <div class="infra-grid" id="infra-grid"></div>
+    <div id="infra-empty-state" class="empty-state" hidden>
+      <div class="empty-state-inner">
+        <span data-ic="server"></span>
+        <p>No entries yet — click <strong>+ New Entry</strong> to save an access detail</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ INFRASTRUCTURE ADD/EDIT MODAL ══ -->
+<div id="infra-modal-overlay" class="modal-overlay" data-onclick="infrastructureOverlayClick(event)">
+  <div id="infra-modal" class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="infra-modal-title">New Entry</span>
+      <button class="modal-close" data-onclick="closeInfrastructureModal()" data-ic="x"></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name</label>
+          <input id="infra-name" type="text" maxlength="200" placeholder="e.g. Jump Server" />
+        </div>
+        <div class="form-group">
+          <label>Type</label>
+          <select id="infra-type"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Address</label>
+          <input id="infra-host" type="text" maxlength="500" placeholder="Hostname, IP or URL" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Username</label>
+          <input id="infra-username" type="text" maxlength="300" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="infra-pw-field">
+            <input id="infra-password" type="password" maxlength="1000" autocomplete="new-password" />
+            <button type="button" class="cd-icon-btn" id="infra-password-toggle" title="Show or hide the password" aria-pressed="false" data-onclick="toggleInfrastructurePasswordField()"><span data-ic="eye"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea id="infra-notes" maxlength="5000" placeholder="What it is for, how to connect"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-onclick="closeInfrastructureModal()">Cancel</button>
+      <button class="btn primary" id="infra-modal-submit" data-onclick="submitInfrastructureModal()">Save Entry</button>
+    </div>
+  </div>
 </div>
 
 <!-- ══ TEMPLATES MODULE ══ -->
@@ -2402,6 +2478,7 @@
       <button class="stab" data-tab="projectStatus" data-onclick="switchTab(this)"><span class="stab-icon" data-ic="clipboard-list"></span> Project Status</button>
       <button class="stab" data-tab="companyDocCategory" data-onclick="switchTab(this)"><span class="stab-icon" data-ic="folder-check"></span> Company Doc Categories</button>
       <button class="stab" data-tab="templateCategory" data-onclick="switchTab(this)"><span class="stab-icon" data-ic="layout-template"></span> Template Categories</button>
+      <button class="stab" data-tab="infraType" data-onclick="switchTab(this)"><span class="stab-icon" data-ic="server"></span> Infrastructure Types</button>
       <button class="stab" data-tab="knowledgeType" data-onclick="switchTab(this)"><span class="stab-icon" data-ic="book-open"></span> Knowledge Types</button>
       <button class="stab" data-tab="department"    data-onclick="switchTab(this)"><span class="stab-icon" data-ic="building"></span> Department</button>
       <button class="stab" data-tab="taskSourceType" data-onclick="switchTab(this)"><span class="stab-icon" data-ic="external-link"></span> Task Source Types</button>
@@ -2548,6 +2625,7 @@
       <div class="settings-panel" id="tab-projectStatus"></div>
       <div class="settings-panel" id="tab-companyDocCategory"></div>
       <div class="settings-panel" id="tab-templateCategory"></div>
+      <div class="settings-panel" id="tab-infraType"></div>
       <div class="settings-panel" id="tab-knowledgeType"></div>
       <div class="settings-panel" id="tab-department"></div>
       <div class="settings-panel" id="tab-taskSourceType"></div>
@@ -3014,6 +3092,7 @@
         <button type="button" class="ht-module" data-page-feature="pfm" data-onclick="openHowThinksModule('pfm')"><span data-ic="briefcase"></span><span class="ht-module-text"><b>Project &amp; Finance</b><span>Offers and change requests, followed step by step.</span></span></button>
         <button type="button" class="ht-module" data-page-feature="outsource" data-onclick="openHowThinksModule('outsource')"><span data-ic="users"></span><span class="ht-module-text"><b>Outsource</b><span>Outsourced people, their rates and their logged time.</span></span></button>
         <button type="button" class="ht-module" data-page-feature="companydocs" data-onclick="openHowThinksModule('companydocs')"><span data-ic="folder-check"></span><span class="ht-module-text"><b>Company Docs</b><span>The company's own documents and when they renew.</span></span></button>
+        <button type="button" class="ht-module" data-page-feature="infrastructure" data-onclick="openHowThinksModule('infrastructure')"><span data-ic="server"></span><span class="ht-module-text"><b>Infrastructure</b><span>The company's own VPNs, servers and consoles, with encrypted passwords.</span></span></button>
         <button type="button" class="ht-module" data-page-feature="templates" data-onclick="openHowThinksModule('templates')"><span data-ic="layout-template"></span><span class="ht-module-text"><b>Templates</b><span>Reusable files to start new work from.</span></span></button>
         <button type="button" class="ht-module" data-page-feature="subscriptions" data-onclick="openHowThinksModule('subscriptions')"><span data-ic="credit-card"></span><span class="ht-module-text"><b>Subscriptions</b><span>Paid services and their renewal dates.</span></span></button>
       </div>
@@ -3047,6 +3126,7 @@
 <script src="renderer/features/server-wheel.js"></script>
 <script src="renderer/features/systems-wheel.js"></script>
 <script src="renderer/features/company-documents.js"></script>
+<script src="renderer/features/infrastructure.js"></script>
 <script src="renderer/features/templates.js"></script>
 <script src="renderer/features/pfm.js"></script>
 <script src="renderer/features/outsource.js"></script>

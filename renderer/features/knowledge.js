@@ -9,6 +9,7 @@ let khCompaniesPicker = null, khSystemsPicker = null;
 let knowledgeUiRestored = false, knowledgeListFocus = null, knowledgeDropReady = false, knowledgeDragDepth = 0;
 let knowledgeView = 'list';   // list | wheel (knowledge-wheel.js) | map (knowledge-map.js)
 let knowledgePanelWide = false;   // focus mode: the open item takes the whole page
+let knowledgeMoreFilters = false;   // Projects, tags, kinds and Archived sit behind "More filters"
 
 function knowledgeDocumentCount(item) { return Number(item.documentCount ?? item.documents?.length ?? 0); }
 // Status rules — renderer/workflows.js. Archived items stay out of lists,
@@ -40,6 +41,7 @@ function initKnowledgeModule() {
     document.getElementById('kh-search').value = saved.query || '';
     document.getElementById('kh-sort').value = ['updated', 'title', 'documents', 'created'].includes(saved.sort) ? saved.sort : 'updated';
     knowledgeView = saved.view === 'wheel' || saved.view === 'map' ? saved.view : 'list';
+    knowledgeMoreFilters = !!saved.moreFilters;
     knowledgeMapRestoreSettings(saved.map);
     knowledgeWheelRestoreSettings(saved.wheel);
     knowledgeUiRestored = true;
@@ -394,7 +396,6 @@ function appendKnowledgeFilterSection(host, id, title, entries, limit = 8) {
   if (!entries.length) return;
   const section = pjMk('div', 'kh-filter-section' + (knowledgeFilterSections[id] ? ' collapsed' : ''));
   section.dataset.filterId = id;
-  if (['clients', 'projects', 'systems', 'tags'].includes(id)) section.dataset.searchable = 'true';
   // The whole header row toggles the section. When it is collapsed, the value
   // picked inside it still shows under the title, so a hidden filter is never a surprise.
   const collapsed = !!knowledgeFilterSections[id];
@@ -475,53 +476,41 @@ function knowledgeTagFacet() {
   return [...counts.entries()].sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label))
     .map(([key, tag]) => ({ key: 'TAG:' + key, label: '#' + tag.label, count: tag.count, userContent: true }));
 }
+// Client and System are the two ways in. Everything else (projects, tags,
+// document kinds, Archived) waits behind "More filters", which opens by itself
+// while one of those filters is on, so a filter is never hidden.
 function renderKnowledgeFilters() {
   const host = document.getElementById('kh-filters'); host.innerHTML = '';
-  const browse = pjMk('div', 'kh-filter-section'), heading = pjMk('div', 'kh-filter-title', 'Browse');
-  const all = pjMk('button', 'kh-filter-btn' + (!knowledgeFilters.size ? ' active' : ''));
+  const browse = pjMk('div', 'kh-filter-section');
+  const all = pjMk('button', 'kh-filter-btn kh-filter-all' + (!knowledgeFilters.size ? ' active' : ''));
   all.setAttribute('aria-pressed', String(!knowledgeFilters.size));
   all.append(document.createTextNode('All knowledge'), pjMk('span', '', String(knowledgeItems.filter(x => !knowledgeHidden(x)).length)));
   all.onclick = () => { knowledgeFilters.clear(); renderKnowledgeList(); };
-  browse.append(heading, all);
-  const facetSearch = document.createElement('input'); facetSearch.type = 'search'; facetSearch.className = 'mod-search kh-facet-search';
-  facetSearch.placeholder = 'Find a filter…';
-  facetSearch.title = 'Filter clients, projects, systems, or tags…';
-  facetSearch.setAttribute('aria-label', 'Filter Knowledge Hub clients, projects, systems, and tags');
-  facetSearch.oninput = () => filterKnowledgeFacetButtons(facetSearch.value);
-  browse.appendChild(facetSearch); host.appendChild(browse);
-  appendKnowledgeFilterSection(host, 'clients', 'Clients', knowledgeLinkFacet('companies', 'CLIENT:'));
-  appendKnowledgeFilterSection(host, 'projects', 'Projects', knowledgeProjectFacet());
-  appendKnowledgeFilterSection(host, 'systems', 'Systems', knowledgeLinkFacet('systems', 'SYSTEM:'));
-  appendKnowledgeFilterSection(host, 'tags', 'Tags', knowledgeTagFacet(), 10);
+  browse.appendChild(all); host.appendChild(browse);
+  appendKnowledgeFilterSection(host, 'clients', 'Clients', knowledgeLinkFacet('companies', 'CLIENT:'), 10);
+  appendKnowledgeFilterSection(host, 'systems', 'Systems', knowledgeLinkFacet('systems', 'SYSTEM:'), 10);
+  const moreActive = [...knowledgeFilters].some(key => !/^(CLIENT|SYSTEM):/.test(key));
+  const open = knowledgeMoreFilters || moreActive;
+  const toggle = pjMk('button', 'kh-more-filters' + (open ? ' open' : '') + (moreActive ? ' has-active' : ''));
+  toggle.type = 'button'; toggle.setAttribute('aria-expanded', String(open));
+  toggle.innerHTML = ic('sliders-horizontal');
+  toggle.appendChild(pjMk('span', '', open ? 'Fewer filters' : 'More filters'));
+  toggle.onclick = () => { knowledgeMoreFilters = !open; renderKnowledgeList(); };
+  toggle.disabled = moreActive && open;
+  if (toggle.disabled) toggle.title = 'Remove the project, tag or kind filter first';
+  host.appendChild(toggle);
+  if (!open) return;
+  const more = pjMk('div', 'kh-more-filter-sections'); host.appendChild(more);
+  appendKnowledgeFilterSection(more, 'projects', 'Projects', knowledgeProjectFacet());
+  appendKnowledgeFilterSection(more, 'tags', 'Tags', knowledgeTagFacet(), 10);
   const types = lkOptions('KNOWLEDGE_TYPE').map(type => ({
     key: 'TYPE:' + type.code, label: lookupDisplayName(type),
     count: knowledgeItems.filter(x => x.type === type.code && !knowledgeHidden(x)).length,
   })).filter(type => type.count || knowledgeFilters.has(type.key));
-  appendKnowledgeFilterSection(host, 'types', 'Document kind', types);
+  appendKnowledgeFilterSection(more, 'types', 'Document kind', types);
   const archived = knowledgeItems.filter(x => knowledgeHidden(x)).length;
   if (archived || knowledgeFilters.has('STATUS:ARCHIVED'))
-    appendKnowledgeFilterSection(host, 'status', 'Archived items', [{ key: 'STATUS:ARCHIVED', label: 'Archived', count: archived }]);
-}
-function filterKnowledgeFacetButtons(value) {
-  const q = String(value || '').trim().toLowerCase();
-  document.querySelectorAll('#kh-filters .kh-filter-section[data-searchable] .kh-filter-btn').forEach(button => {
-    button.hidden = q ? !String(button.dataset.filterLabel || '').includes(q)
-      : button.dataset.overflow === 'true' && !knowledgeFilterShowAll[button.closest('.kh-filter-section')?.dataset.filterId];
-  });
-  // While searching, every section opens; one with no match steps aside.
-  let anyMatch = false;
-  document.querySelectorAll('#kh-filters .kh-filter-section[data-searchable]').forEach(section => {
-    const matches = [...section.querySelectorAll('.kh-filter-btn')].some(button => !button.hidden);
-    anyMatch = anyMatch || matches;
-    section.classList.toggle('collapsed', !q && !!knowledgeFilterSections[section.dataset.filterId]);
-    section.classList.toggle('searching', !!q);
-    section.hidden = !!q && !matches;
-  });
-  const host = document.getElementById('kh-filters');
-  let empty = host.querySelector('.kh-facet-empty');
-  if (q && !anyMatch) {
-    if (!empty) { empty = pjMk('div', 'kh-facet-empty', 'No matches'); host.querySelector('.kh-filter-section')?.after(empty); }
-  } else empty?.remove();
+    appendKnowledgeFilterSection(more, 'status', 'Archived items', [{ key: 'STATUS:ARCHIVED', label: 'Archived', count: archived }]);
 }
 function knowledgeContentPlainText(item) {
   const raw = String(item?.content || '');
@@ -627,25 +616,34 @@ function renderKnowledgeList() {
   document.getElementById('kh-sort').closest('label').hidden = knowledgeView !== 'list';
   if (asWheel) drawKnowledgeWheel(wheel, shown);
   else if (asMap) drawKnowledgeMap(map, shown);
-  else shown.forEach(item => list.appendChild(buildKnowledgeRow(item, q, main => { knowledgeListFocus = main; openKnowledgeDetail(item.id); })));
-  renderKnowledgeZipButton(shown, documentCount);
+  else {
+    // A lead-in every listed title shares ("Sales portal - Acme - …") is said once
+    // above the list instead of on every row.
+    const lead = knowledgeCommonLead(shown);
+    shown.forEach(item => list.appendChild(buildKnowledgeRow(item, q, main => { knowledgeListFocus = main; openKnowledgeDetail(item.id); }, { lead: lead.count })));
+    renderKnowledgeCommonLead(lead.text);
+  }
+  if (asWheel || asMap || !shown.length) renderKnowledgeCommonLead('');
+  renderKnowledgeMoreMenu(shown, documentCount);
   uiState.filters ||= {};
-  uiState.filters.knowledge = { filters: [...knowledgeFilters], query: q, sort, sections: knowledgeFilterSections, view: knowledgeView, map: { ...knowledgeMapSettings }, wheel: { ...knowledgeWheelSettings } };
+  uiState.filters.knowledge = { filters: [...knowledgeFilters], query: q, sort, sections: knowledgeFilterSections, view: knowledgeView, moreFilters: knowledgeMoreFilters, map: { ...knowledgeMapSettings }, wheel: { ...knowledgeWheelSettings } };
   saveUiStateDebounced();
 }
-// "Download ZIP ▾" over the items the list currently shows: the latest version
-// of each document, or every version with older ones in an "older versions"
-// subfolder. One folder per item.
-function renderKnowledgeZipButton(shown, documentCount) {
-  const slot = document.getElementById('kh-zip-slot'); if (!slot) return;
+// "More ▾" holds what is not needed every day: the Wheel and Map views, and
+// "Download ZIP" over the items the list currently shows (the latest version of
+// each document, or every version with older ones in an "older versions"
+// subfolder; one folder per item).
+function renderKnowledgeMoreMenu(shown, documentCount) {
+  const slot = document.getElementById('kh-more-slot'); if (!slot) return;
   slot.innerHTML = '';
-  const menu = buildKnowledgeOverflow([
-    { label: 'Latest versions', run: () => downloadKnowledgeZip(shown, false) },
-    { label: 'All versions', run: () => downloadKnowledgeZip(shown, true) },
-  ], 'Download ZIP ▾');
-  const trigger = menu.querySelector('button');
-  trigger.disabled = documentCount === 0;
-  slot.appendChild(menu);
+  const zip = allVersions => () => (documentCount ? downloadKnowledgeZip(shown, allVersions) : toast('No documents to download'));
+  slot.appendChild(buildKnowledgeOverflow([
+    ...(knowledgeView !== 'wheel' ? [{ label: 'Show as wheel', run: () => setKnowledgeView('wheel') }] : []),
+    ...(knowledgeView !== 'map' ? [{ label: 'Show as map', run: () => setKnowledgeView('map') }] : []),
+    ...(knowledgeView !== 'list' ? [{ label: 'Show as list', run: () => setKnowledgeView('list') }] : []),
+    { label: 'Download ZIP: latest versions', run: zip(false) },
+    { label: 'Download ZIP: all versions', run: zip(true) },
+  ], 'More ▾'));
 }
 async function downloadKnowledgeZip(items, allVersions) {
   const entries = [];
@@ -662,41 +660,70 @@ async function downloadKnowledgeZip(items, allVersions) {
   if (result?.ok) toast(result.skipped ? `Saved ${result.count} documents · ${result.skipped} missing skipped` : `Saved ${result.count} documents`);
   else if (!result?.canceled) toast('ZIP export failed: ' + (result?.error || 'failed'));
 }
+// Title segments are split on a spaced dash: "Sales portal - Acme - Onboarding guide".
+function knowledgeTitleSegments(title) { return String(title || '').split(/\s[-–—]\s/).map(x => x.trim()).filter(Boolean); }
+function knowledgeNormName(value) {
+  return String(value || '').normalize('NFKC').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[إأآ]/g, 'ا').toLowerCase().trim();
+}
+// How many leading segments every listed title shares (each keeps at least one).
+function knowledgeCommonLead(items) {
+  if (items.length < 2) return { count: 0, text: '' };
+  const all = items.map(item => knowledgeTitleSegments(item.title));
+  let count = 0;
+  while (all.every(segs => segs.length > count + 1 && knowledgeNormName(segs[count]) === knowledgeNormName(all[0][count]))) count++;
+  return { count, text: all[0].slice(0, count).join(' – ') };
+}
+function renderKnowledgeCommonLead(text) {
+  const host = document.getElementById('kh-common-lead'); if (!host) return;
+  host.innerHTML = ''; host.hidden = !text;
+  if (!text) return;
+  host.appendChild(pjMk('span', 'kh-common-lead-label', 'Every title here starts with'));
+  const value = pjMk('span', 'kh-common-lead-text', text); value.dir = 'auto'; value.dataset.userContent = '';
+  host.appendChild(value);
+}
+// The part of the title that tells this item apart: the shared lead-in is
+// dropped, then any leading segment that only repeats one of the item's own
+// client or system names (its chip says that already). One segment always stays.
+function knowledgeShortTitle(item, lead = 0) {
+  const segs = knowledgeTitleSegments(item.title);
+  if (segs.length < 2) return String(item.title || '');
+  let rest = segs.slice(Math.min(lead, segs.length - 1));
+  const names = new Set(['companies', 'systems'].flatMap(kind => (item[kind] || [])
+    .flatMap(link => [link.code, link.label, link.nameEn, link.nameAr, knowledgeLinkName(kind, link)])).map(knowledgeNormName).filter(Boolean));
+  while (rest.length > 1 && names.has(knowledgeNormName(rest[0]))) rest = rest.slice(1);
+  return rest.join(' – ');
+}
 // One item row: used by the Hub list and by the Knowledge Hub section on a
-// client page. `onOpen(main)` runs when the row itself is clicked.
-function buildKnowledgeRow(item, q, onOpen) {
+// client page. `onOpen(main)` runs when the row itself is clicked and opens the
+// item's details. A row shows at most three chips (client, system, kind) and
+// its files as one-click buttons.
+function buildKnowledgeRow(item, q, onOpen, opts = {}) {
   const row = pjMk('div', 'kh-row' + (item.id === knowledgeCurrentId ? ' active' : '')); row.dataset.knowledgeId = item.id;
   const main = pjMk('button', 'kh-row-main'); main.type = 'button';
   const icon = pjMk('span', 'kh-row-icon'); icon.innerHTML = ic(isCodeNoteItem(item) ? 'code' : item.type === 'TROUBLESHOOTING' ? 'wrench' : item.type === 'INTEGRATION_GUIDE' ? 'plug' : 'book-open');
   const copy = pjMk('div'), title = pjMk('div', 'kh-row-title');
-  // "System - Topic" titles: the shared lead-in is dimmed so the part that
-  // tells the items apart reads first. The full text stays in the title.
-  const split = String(item.title || '').match(/^(.+?\s[-–—]\s)(.+)$/);
-  const titlePart = (cls, text) => { const s = pjMk('span', cls); s.dataset.userContent = ''; appendHighlightedText(s, text, q); title.appendChild(s); };
-  if (split) { titlePart('kh-row-title-lead', split[1]); titlePart('', split[2]); }
-  else titlePart('', item.title);
+  title.dataset.userContent = ''; title.dir = 'auto'; title.title = item.title;
+  appendHighlightedText(title, knowledgeShortTitle(item, opts.lead || 0), q);
   copy.appendChild(title);
   const subtitle = q ? knowledgeRowSubtitle(item, q) : item.summary;
-  if (subtitle) { const summary = pjMk('div', 'kh-row-summary'); appendHighlightedText(summary, subtitle, q); copy.appendChild(summary); }
+  if (subtitle) { const summary = pjMk('div', 'kh-row-summary'); summary.dir = 'auto'; appendHighlightedText(summary, subtitle, q); copy.appendChild(summary); }
   const meta = pjMk('div', 'kh-meta'), families = knowledgeDocumentFamilies(item.documents);
   if (item.status !== 'PUBLISHED') meta.appendChild(pjMk('span', 'kh-pill ' + item.status.toLowerCase(), knowledgeStatusLabel(item.status)));
-  ['companies', 'systems'].forEach(kind => (item[kind] || []).forEach(link => meta.appendChild(knowledgeLinkPill(kind, link))));
-  if (item.projectId) meta.appendChild(knowledgeProjectPill(item));
-  (item.tags || []).forEach(tag => meta.appendChild(knowledgeTagPill(tag)));
-  if (item.typeLabel || item.type) meta.appendChild(pjMk('span', 'kh-pill', lkLabel('KNOWLEDGE_TYPE', item.type) || item.typeLabel));
-  if (families.length === 1) meta.appendChild(pjMk('span', 'kh-version-pill', formatKnowledgeVersion(families[0][0].version)));
-  else if (families.length > 1) {
-    const docs = pjMk('span', 'kh-pill kh-pill-docs'); docs.innerHTML = ic('file-text');
-    docs.appendChild(pjMk('span', '', families.length + ' documents')); meta.appendChild(docs);
-  }
-  // The date closes the tag row instead of floating beside the title.
+  const clients = item.companies || [], systems = item.systems || [];
+  if (clients[0]) meta.appendChild(knowledgeLinkPill('companies', clients[0]));
+  if (systems[0]) meta.appendChild(knowledgeLinkPill('systems', systems[0]));
+  if (item.typeLabel || item.type) meta.appendChild(pjMk('span', 'kh-pill kh-pill-kind', lkLabel('KNOWLEDGE_TYPE', item.type) || item.typeLabel));
+  // Everything else (more clients or systems, the project, tags) is one quiet "+N".
+  const extra = [...clients.slice(1).map(link => knowledgeLinkName('companies', link)), ...systems.slice(1).map(link => knowledgeLinkName('systems', link)),
+    ...(item.projectId ? [item.projectName] : []), ...(item.tags || []).map(tag => '#' + tag)].filter(Boolean);
+  if (extra.length) { const more = pjMk('span', 'kh-pill kh-pill-more', '+' + extra.length); more.title = extra.join(' · '); more.dataset.userContent = ''; meta.appendChild(more); }
   meta.appendChild(pjMk('span', 'kh-row-date', 'Updated ' + new Date(item.updatedAt).toLocaleDateString()));
   copy.appendChild(meta);
   main.append(icon, copy);
   main.onclick = () => onOpen(main);
   row.appendChild(main);
-  const open = buildKnowledgeRowOpen(families);
-  if (open) { const cell = pjMk('div', 'kh-row-actions'); cell.appendChild(open); row.appendChild(cell); }
+  const open = buildKnowledgeRowOpen(families, () => onOpen(main));
+  if (open) row.appendChild(open);
   return row;
 }
 function khButton(label, cls, fn) { const b = pjMk('button', 'btn' + (cls ? ' ' + cls : ''), label); b.onclick = fn; return b; }
@@ -709,14 +736,36 @@ function knowledgeVersionCompare(a, b) {
   return coreB.localeCompare(coreA, undefined, opts) || (Number(!!restA) - Number(!!restB))
     || restB.localeCompare(restA, undefined, opts) || String(b.uploadedAt).localeCompare(String(a.uploadedAt));
 }
-// One click opens the latest version; with several documents it lists them.
-function buildKnowledgeRowOpen(families) {
+// One click opens a file's latest version. A single document gets one big Open
+// button; several are listed under the row (the first three, then "+N more",
+// which opens the item).
+const KH_ROW_FILES = 3;
+function buildKnowledgeRowOpen(families, openItem) {
   if (!families.length) return null;
-  if (families.length === 1) return khButton('Open file', 'small', () => openKnowledgeAttachment(families[0][0].id));
-  return buildKnowledgeOverflow(families.map(family => ({
-    label: knowledgeFamilyName(family) + ' · ' + formatKnowledgeVersion(family[0].version),
-    userContent: true, run: () => openKnowledgeAttachment(family[0].id),
-  })), 'Open file ▾');
+  if (families.length === 1) {
+    const cell = pjMk('div', 'kh-row-actions');
+    const b = khButton('', 'primary kh-open-btn', event => { event.stopPropagation(); openKnowledgeAttachment(families[0][0].id); });
+    b.innerHTML = ic('external-link'); b.appendChild(pjMk('span', '', 'Open file'));
+    b.title = knowledgeFamilyName(families[0]) + ' · ' + formatKnowledgeVersion(families[0][0].version);
+    cell.appendChild(b); return cell;
+  }
+  const list = pjMk('div', 'kh-row-files');
+  families.slice(0, KH_ROW_FILES).forEach(family => {
+    const b = pjMk('button', 'kh-file-btn'); b.type = 'button';
+    b.innerHTML = ic('file-text');
+    const name = pjMk('span', 'kh-file-name', knowledgeFamilyName(family)); name.dir = 'auto'; name.dataset.userContent = '';
+    b.append(name, pjMk('span', 'kh-file-version', formatKnowledgeVersion(family[0].version)));
+    b.title = 'Open ' + knowledgeFamilyName(family);
+    b.onclick = event => { event.stopPropagation(); openKnowledgeAttachment(family[0].id); };
+    list.appendChild(b);
+  });
+  if (families.length > KH_ROW_FILES) {
+    const n = families.length - KH_ROW_FILES;
+    const more = pjMk('button', 'kh-file-more', window.ctI18n?.t?.('+{n} more', { n }) || `+${n} more`); more.type = 'button';
+    more.onclick = event => { event.stopPropagation(); openItem?.(); };
+    list.appendChild(more);
+  }
+  return list;
 }
 function buildKnowledgeOverflow(actions, triggerLabel) {
   const wrap = pjMk('div', 'kh-overflow'), trigger = khButton(triggerLabel || '•••', 'small', () => {});

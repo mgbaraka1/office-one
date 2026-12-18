@@ -192,12 +192,11 @@ function setKnowledgeView(view) {
   renderKnowledgeList();
 }
 
+// The list is the everyday view; Wheel and Map are picked from "More ▾" and
+// show a "Back to list" button while they are on.
 function syncKnowledgeViewCtl() {
-  document.querySelectorAll('#kh-view-ctl .seg-btn').forEach(b => {
-    const on = b.dataset.view === knowledgeView;
-    b.classList.toggle('active', on);
-    b.setAttribute('aria-pressed', String(on));
-  });
+  const back = document.getElementById('kh-view-back');
+  if (back) back.hidden = knowledgeView === 'list';
 }
 
 function kwSvg(tag, attrs = {}, parent) {

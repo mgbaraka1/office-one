@@ -607,6 +607,14 @@ ipcMain.handle('pfm:unarchive',      authed((_e, id)             => db.unarchive
 ipcMain.handle('pfm:delete',         authed((_e, id)             => db.deletePfmItem(auth.requireUserId(), id)));
 ipcMain.handle('pfm:restore',        authed((_e, id)             => db.restorePfmItem(auth.requireUserId(), id)));
 ipcMain.handle('pfm:purge',          authed((_e, id)             => db.purgePfmItem(auth.requireUserId(), id)));
+
+// Company Infrastructure (migration 082). Passwords are encrypted by db.js.
+ipcMain.handle('infrastructure:list',    authed(()             => db.listInfrastructureEntries(auth.requireUserId())));
+ipcMain.handle('infrastructure:create',  authed((_e, data)     => db.createInfrastructureEntry(auth.requireUserId(), data)));
+ipcMain.handle('infrastructure:update',  authed((_e, id, data) => db.updateInfrastructureEntry(auth.requireUserId(), id, data)));
+ipcMain.handle('infrastructure:delete',  authed((_e, id)       => db.deleteInfrastructureEntry(auth.requireUserId(), id)));
+ipcMain.handle('infrastructure:restore', authed((_e, id)       => db.restoreInfrastructureEntry(auth.requireUserId(), id)));
+ipcMain.handle('infrastructure:purge',   authed((_e, id)       => db.purgeInfrastructureEntry(auth.requireUserId(), id)));
 ipcMain.handle('pfm:history',        authed((_e, id)             => db.getPfmHistory(auth.requireUserId(), id)));
 ipcMain.handle('pfm:member-names',   authed(()                   => db.listPfmMemberNames(auth.requireUserId())));
 ipcMain.handle('pfm:version-create', authed((_e, itemId, data)   => db.createPfmVersion(auth.requireUserId(), itemId, data)));

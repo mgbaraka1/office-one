@@ -630,6 +630,25 @@
     'Filter groups or tags…': 'تصفية المجموعات أو الوسوم…', 'Merge into another task…': 'الدمج في مهمة أخرى…',
     'Remove': 'إزالة', 'Restore…': 'استعادة…', 'Saving… try again in a moment': 'جارٍ الحفظ… حاول مجدداً بعد لحظة',
     '— No category —': '— بلا فئة —', '← Knowledge Hub': 'مركز المعرفة →',
+    // Company Infrastructure (migration 082).
+    'Infrastructure': 'البنية التحتية', 'Company Infrastructure': 'البنية التحتية للشركة',
+    'Infrastructure Types': 'أنواع البنية التحتية',
+    'VPNs, servers and consoles the company runs — passwords are encrypted': 'الشبكات الافتراضية والخوادم ولوحات التحكم الخاصة بالشركة — كلمات المرور مشفّرة',
+    'The company\'s own VPNs, servers and consoles, with encrypted passwords.': 'الشبكات الافتراضية والخوادم ولوحات التحكم الخاصة بالشركة، بكلمات مرور مشفّرة.',
+    'Search infrastructure…': 'البحث في البنية التحتية…', 'New Entry': 'إدخال جديد', '+ New Entry': '+ إدخال جديد',
+    'Edit Entry': 'تعديل الإدخال', 'Save Entry': 'حفظ الإدخال', 'Entry added': 'تمت إضافة الإدخال',
+    'No entries yet — click': 'لا توجد إدخالات بعد — انقر', 'to save an access detail': 'لحفظ بيانات وصول',
+    'No entries match your search': 'لا توجد إدخالات تطابق بحثك',
+    'Could not load infrastructure entries': 'تعذّر تحميل إدخالات البنية التحتية',
+    'e.g. Jump Server': 'مثال: خادم العبور', 'Address': 'العنوان', 'Hostname, IP or URL': 'اسم المضيف أو IP أو رابط',
+    'What it is for, how to connect': 'الغرض منه وطريقة الاتصال', 'Show or hide the password': 'إظهار كلمة المرور أو إخفاؤها',
+    '— No type —': '— بلا نوع —', 'Username:': 'اسم المستخدم:',
+    'Not set': 'غير محددة', 'Add password': 'إضافة كلمة المرور', 'Copy address': 'نسخ العنوان', 'Copy username': 'نسخ اسم المستخدم',
+    'Address copied to clipboard': 'تم نسخ العنوان إلى الحافظة', 'Username copied to clipboard': 'تم نسخ اسم المستخدم إلى الحافظة',
+    'Could not copy password': 'تعذّر نسخ كلمة المرور',
+    'This password was saved by a different Windows account or on a different computer. The stored value is intact — restore the backup with its passphrase, or type a new one to replace it.':
+      'حُفظت كلمة المرور هذه بحساب Windows آخر أو على جهاز آخر. القيمة المخزنة سليمة — استعد النسخة الاحتياطية بعبارة المرور، أو اكتب كلمة جديدة لاستبدالها.', 'Choose a type from the list': 'اختر نوعًا من القائمة',
+    'Cannot be read on this device — type a new one to replace it': 'لا يمكن قراءتها على هذا الجهاز — اكتب كلمة جديدة لاستبدالها',
     // Templates (Company Document cards of kind TEMPLATE).
     'Templates': 'القوالب', 'Template Categories': 'فئات القوالب', 'New Template': 'قالب جديد',
     '+ New Template': '+ قالب جديد', 'Edit Template': 'تعديل القالب', 'Add Template': 'إضافة قالب',
@@ -1039,6 +1058,12 @@
     'The documents are over 1 GB together': 'حجم المستندات معًا يتجاوز 1 جيجابايت',
     'Download ZIP ▾': 'تنزيل ZIP ▾', 'Latest versions': 'أحدث الإصدارات', 'All versions': 'كل الإصدارات',
     'No documents to download': 'لا توجد مستندات للتنزيل',
+    // Knowledge Hub, simpler list (2026-12).
+    'Search anything: title, client, system, file name or text…': 'ابحث عن أي شيء: العنوان أو العميل أو النظام أو اسم الملف أو النص…',
+    'Back to list': 'العودة إلى القائمة', 'More ▾': 'المزيد ▾', 'Show as wheel': 'عرض كعجلة', 'Show as map': 'عرض كخريطة', 'Show as list': 'عرض كقائمة',
+    'Download ZIP: latest versions': 'تنزيل ZIP: أحدث الإصدارات', 'Download ZIP: all versions': 'تنزيل ZIP: كل الإصدارات',
+    'More filters': 'عوامل تصفية أخرى', 'Fewer filters': 'عوامل تصفية أقل', 'Remove the project, tag or kind filter first': 'أزل أولاً عامل تصفية المشروع أو الوسم أو النوع',
+    'Every title here starts with': 'كل العناوين هنا تبدأ بـ', '+{n} more': '+{n} أخرى',
     // Company Documents "Download as ZIP" pop-up.
     'Choose documents and download them as one ZIP': 'اختر المستندات ونزّلها في ملف ZIP واحد',
     'Download as ZIP': 'تنزيل كملف ZIP', 'Select all': 'تحديد الكل', 'ZIP': 'ZIP',

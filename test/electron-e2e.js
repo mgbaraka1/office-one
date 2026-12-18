@@ -994,7 +994,7 @@ async function run() {
     const colours = new Set(); for (let i = 0; i < px.length; i += 64) colours.add(px[i] + ',' + px[i + 1] + ',' + px[i + 2]);
     const checks = {
       shown: !host.hidden && document.getElementById('kh-list').hidden && rect.width > 200 && rect.height >= 400,
-      button: document.querySelector('#kh-view-ctl [data-view="map"]').getAttribute('aria-pressed') === 'true',
+      button: !document.getElementById('kh-view-back').hidden,
       graph: state.graph.nodes.length === 3 && hub?.degree === 2,
       drawn: colours.size > 2,
     };
@@ -1388,7 +1388,7 @@ async function run() {
     // all hideable pages, so hiding every one of them hides its heading.
     ['clients', 'all-tasks'].forEach(p => togglePageHidden(p, true));
     const leftClients = activeModule === 'analytics';
-    ['internal-tasks', 'subscriptions', 'companydocs', 'templates', 'knowledge', 'outsource'].forEach(p => togglePageHidden(p, true));
+    ['internal-tasks', 'subscriptions', 'companydocs', 'infrastructure', 'templates', 'knowledge', 'outsource'].forEach(p => togglePageHidden(p, true));
     const headingGone = !!externalHeading && !externalHeading.hidden && !!internalHeading && internalHeading.hidden;
     showAllPages();
     await new Promise(r => setTimeout(r, 200));
@@ -1396,9 +1396,31 @@ async function run() {
       && shown(document.querySelector('#sidebar .nav-item[data-module="pfm"]')) && !externalHeading.hidden && !internalHeading.hidden;
     return { switches, saved, navGone, catalogGone, redirected, paletteClean, clientTileGone, headingGone, leftClients, restored };
   })()`);
-  if (pages.switches !== 11 || pages.saved !== 'pfm' || !pages.navGone || !pages.catalogGone || !pages.redirected
+  if (pages.switches !== 12 || pages.saved !== 'pfm' || !pages.navGone || !pages.catalogGone || !pages.redirected
     || !pages.paletteClean || !pages.clientTileGone || !pages.headingGone || !pages.leftClients || !pages.restored) {
     throw new Error(`Settings → Pages did not hide and restore a page cleanly: ${JSON.stringify(pages)}`);
+  }
+
+  // Company Infrastructure: an entry saved through the page's IPC renders as a
+  // row with its password masked (never in the page text), and delete + purge
+  // removes it. Dummy values only.
+  const infra = await evaluate(`(async () => {
+    const created = await window.api.createInfrastructureEntry({ name: 'E2E Jump Box', type: 'SERVER',
+      host: 'jump.example.test', username: 'e2e-user', password: 'e2e-dummy-secret' });
+    switchModule('infrastructure');
+    await loadInfrastructureList();
+    const row = document.querySelector('#infra-grid [data-infra-id="' + created.entry.id + '"]');
+    const pageText = document.getElementById('module-infrastructure').textContent;
+    const rowOk = !!row && row.textContent.includes('E2E Jump Box') && row.textContent.includes('e2e-user')
+      && !!row.querySelector('.cl-pw-toggle') && !pageText.includes('e2e-dummy-secret');
+    const del = await window.api.deleteInfrastructureEntry(created.entry.id);
+    const purged = await window.api.purgeInfrastructureEntry(created.entry.id);
+    await loadInfrastructureList();
+    const gone = !document.querySelector('#infra-grid [data-infra-id="' + created.entry.id + '"]');
+    return { created: !!created.ok, rowOk, deleted: !!del.ok, purged: !!purged.ok, gone };
+  })()`);
+  if (!infra.created || !infra.rowOk || !infra.deleted || !infra.purged || !infra.gone) {
+    throw new Error(`Company Infrastructure page did not save, mask and delete an entry: ${JSON.stringify(infra)}`);
   }
 
   // Company Documents: the ZIP pop-up lists only documents with a file, starts
@@ -1509,6 +1531,7 @@ async function run() {
 
   console.log(`PASS  Electron launched with isolated data at ${root}`);
   console.log('PASS  First-run account setup completed through the real renderer');
+  console.log('PASS  Company Infrastructure saves an entry, masks its password and deletes it');
   console.log('PASS  Login language selector controls the setup and authenticated session language');
   console.log('PASS  Authenticated pages expose no language switch and cannot override the login choice');
   console.log('PASS  Context-isolated preload IPC created and searched a knowledge item');

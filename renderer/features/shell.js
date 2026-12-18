@@ -28,6 +28,7 @@ const PAL_PAGES = [
 
   { icon: 'credit-card',      label: 'Subscriptions', go: 'subscriptions' },
   { icon: 'folder-check',     label: 'Company Documents', go: 'companydocs' },
+  { icon: 'server',           label: 'Company Infrastructure', go: 'infrastructure' },
   { icon: 'layout-template',  label: 'Templates',     go: 'templates' },
   { icon: 'book-open',        label: 'Knowledge Hub', go: 'knowledge' },
   { icon: 'settings',         label: 'Settings',      go: 'settings' },

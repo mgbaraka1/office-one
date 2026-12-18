@@ -347,6 +347,37 @@
  */
 
 /**
+ * A Company Infrastructure entry (`infrastructure:*`, migration 082): one of the
+ * company's own access details. `password` is decrypted for display; when this
+ * machine cannot open it, it is '' and `passwordUnreadable` is true.
+ * @typedef {Object} InfrastructureEntry
+ * @property {number} id
+ * @property {string} name
+ * @property {string} type         An INFRA_TYPE lookup code, or ''.
+ * @property {string} host         Address, IP or URL.
+ * @property {string} username
+ * @property {string} password
+ * @property {boolean} passwordUnreadable
+ * @property {string} notes
+ * @property {number} sortOrder
+ * @property {string} createdAt
+ * @property {string} updatedAt
+ */
+
+/**
+ * Write shape for `infrastructure:create` / `infrastructure:update`. On update an
+ * empty password leaves an unreadable stored one untouched. Writes and
+ * delete/restore/purge return `{ ok: true, entry? }` or `{ ok: false, error }`.
+ * @typedef {Object} InfrastructureEntryInput
+ * @property {string} name         Required.
+ * @property {string} [type]       An INFRA_TYPE code; an unknown one is refused.
+ * @property {string} [host]
+ * @property {string} [username]
+ * @property {string} [password]
+ * @property {string} [notes]
+ */
+
+/**
  * Write shape for `companydocs:create` / `companydocs:update` / `templates:create`.
  * @typedef {Object} CompanyDocumentInput
  * @property {string} name

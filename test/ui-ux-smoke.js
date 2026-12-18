@@ -219,7 +219,7 @@ gate('HTML hidden state cannot be overridden by component display rules',
 gate('Knowledge Hub is found by client, system and tag; an item with none of them cannot be saved',
   html.includes("appendKnowledgeFilterSection(host, 'clients', 'Clients'")
   && html.includes("appendKnowledgeFilterSection(host, 'systems', 'Systems'")
-  && html.includes("appendKnowledgeFilterSection(host, 'tags', 'Tags'")
+  && html.includes("appendKnowledgeFilterSection(more, 'tags', 'Tags'")
   && html.includes('id="kh-companies"') && html.includes('id="kh-systems"')
   && html.includes('id="kh-more"')
   && html.includes('id="kh-tag-tokens"') && html.includes('id="kh-tags-input"')
@@ -301,7 +301,7 @@ gate('Knowledge Hub takes dropped files: a matching name becomes the next versio
 gate('Knowledge item detail opens as a side panel beside the list, with one-click Open on rows',
   html.includes('<section id="kh-detail-view" class="kh-panel"')
   && html.includes(".kh-shell.has-panel { grid-template-columns:")
-  && html.includes('function buildKnowledgeRowOpen(families)')
+  && html.includes('function buildKnowledgeRowOpen(families, openItem)')
   && html.includes("if (!anyOpen && activeModule === 'knowledge' && knowledgeCurrentId != null) closeKnowledgeDetail()"));
 gate('A dropped or picked file reaches main only as a File, never as a page-supplied path',
   preload.includes('webUtils.getPathForFile(file)')
@@ -327,12 +327,18 @@ gate('Client pages show their Knowledge Hub items, with a drop target and a pre-
   && html.includes('function handleKnowledgeLinkedDrop(file, opts)')
   && html.includes("openKnowledgeEditor(null, null, { companyIds, systemIds, projectId })")
   && html.includes('refreshKnowledgeLinkedSections();'));
-gate('Versions group by name with the version set aside; Open file opens the latest, with a menu for several documents',
+gate('Versions group by name with the version set aside; Open file opens the latest, several documents list as one-click buttons on the row',
   html.includes('function knowledgeFamilyName(family)')
   && html.includes("const key = knowledgeDocKey(file.name || file.originalName || 'Document')")
-  && html.includes('function buildKnowledgeRowOpen(families)') && html.includes("'Open file ▾'")
+  && html.includes('function buildKnowledgeRowOpen(families, openItem)') && html.includes("pjMk('div', 'kh-row-files')")
+  && !html.includes("'Open file ▾'")
   && !html.includes('kh-active-toggle') && !preload.includes('knowledge:set-attachment-active')
   && !main.includes("'knowledge:set-attachment-active'"));
+gate('Knowledge Hub list is simple: one search box, Client + System filters with the rest behind More filters, Wheel/Map behind More',
+  html.includes('class="kh-searchbar"') && html.split('id="kh-search"').length === 2
+  && !html.includes('kh-facet-search') && !html.includes('id="kh-view-ctl"') && html.includes('id="kh-view-back"')
+  && html.includes("pjMk('button', 'kh-more-filters'") && html.includes('function renderKnowledgeMoreMenu(shown, documentCount)')
+  && html.includes('function knowledgeShortTitle(item, lead = 0)') && html.includes('function knowledgeCommonLead(items)'));
 gate('Knowledge Hub has no reference URL or review-date UI',
   !html.includes('id="kh-review-input"')
   && !html.includes('id="kh-link-editor"')

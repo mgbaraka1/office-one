@@ -40,6 +40,7 @@ const SETTINGS_CATALOG_TABS = [
   { key: 'projectStatus', category: 'PROJECT_STATUS', valueField: 'code', label: 'Project Status', icon: 'clipboard-list', editor: 'lookup', page: 'clients' },
   { key: 'companyDocCategory', category: 'COMPANY_DOCUMENT_CATEGORY', valueField: 'code', label: 'Company Doc Categories', icon: 'calendar-check', editor: 'lookup', page: 'companydocs' },
   { key: 'templateCategory', category: 'TEMPLATE_CATEGORY', valueField: 'code', label: 'Template Categories', icon: 'layout-template', editor: 'lookup', page: 'templates' },
+  { key: 'infraType', category: 'INFRA_TYPE', valueField: 'code', label: 'Infrastructure Types', icon: 'server', editor: 'lookup', page: 'infrastructure' },
   { key: 'knowledgeType', category: 'KNOWLEDGE_TYPE', valueField: 'code', label: 'Knowledge Types', icon: 'book-open', editor: 'lookup', page: 'knowledge' },
   { key: 'department', category: 'DEPARTMENT', valueField: 'label', label: 'Department', icon: 'building', editor: 'lookup' },
   { key: 'taskSourceType', category: 'TASK_SOURCE_TYPE', valueField: 'code', label: 'Task Source Types', icon: 'external-link', editor: 'lookup' },
