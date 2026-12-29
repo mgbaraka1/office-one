@@ -195,10 +195,20 @@ function buildReleaseNote(n) {
   box.appendChild(head);
 
   const notes = Array.isArray(n.notes) ? n.notes : [];
+  // The first three notes up front; the rest fold behind one toggle.
+  const SHOWN = 3;
   if (notes.length) {
     const list = pjMk('ul', 'whats-new-body');
-    notes.forEach(note => list.appendChild(releaseNoteText(pjMk('li', null), note)));
+    notes.slice(0, SHOWN).forEach(note => list.appendChild(releaseNoteText(pjMk('li', null), note)));
     box.appendChild(list);
+  }
+  if (notes.length > SHOWN) {
+    const more = pjMk('details', 'whats-new-more');
+    more.appendChild(pjMk('summary', null, 'Show all changes'));
+    const rest = pjMk('ul', 'whats-new-body');
+    notes.slice(SHOWN).forEach(note => rest.appendChild(releaseNoteText(pjMk('li', null), note)));
+    more.appendChild(rest);
+    box.appendChild(more);
   }
   const technical = Array.isArray(n.technical) ? n.technical : [];
   if (technical.length) {

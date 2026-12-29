@@ -368,13 +368,16 @@ function buildClientCard(c, projectCount, index, total) {
 
   const foot = pjMk('div', 'cl-mini-foot');
   const stats = pjMk('div', 'cl-mini-stats');
+  // Only the record types this client has; a row of zeros reads as noise.
   [projectCount || 0, c.vpnCount || 0, c.serverCount || 0, c.internalSystemCount || 0].forEach((n, i) => {
-    const cell = pjMk('span', 'cl-mini-stat' + (n ? '' : ' is-empty'));
+    if (!n) return;
+    const cell = pjMk('span', 'cl-mini-stat');
     cell.innerHTML = ic(CLIENT_CARD_STATS[i][0]);
     cell.appendChild(pjMk('b', '', String(n)));
     cell.title = CLIENT_CARD_STATS[i][1];
     stats.appendChild(cell);
   });
+  if (!stats.childElementCount) stats.appendChild(pjMk('span', 'cl-mini-none', 'No records yet'));
   foot.appendChild(stats);
   if (clientsArrangeMode && Number.isInteger(index) && Number.isInteger(total)) {
     foot.appendChild(buildClientReorderControls(index, total));
@@ -428,8 +431,8 @@ function renderClientsList() {
     results.style.display = 'none';
     empty.hidden = false;
     empty.querySelector('p').innerHTML = clientsShowArchived
-      ? 'No clients yet — click <strong>+ New Client</strong> to add one'
-      : 'No active clients — click <strong>+ New Client</strong> to add one, or <strong>Show archived</strong>';
+      ? 'No clients yet.'
+      : 'No active clients. Turn on Show archived to see the rest.';
     return;
   }
 

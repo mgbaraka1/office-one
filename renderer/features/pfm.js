@@ -324,7 +324,7 @@ function renderPfmList() {
     table.style.display = 'none';
     empty.hidden = false;
     const p = empty.querySelector('p');
-    if (!pfmItems.length) p.innerHTML = 'No offers or CRs yet — click <strong>+ New Offer</strong> to add one';
+    if (!pfmItems.length) p.innerHTML = 'No offers or CRs yet.';
     else p.textContent = 'Nothing matches these filters';
     return;
   }

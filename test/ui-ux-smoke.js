@@ -410,7 +410,7 @@ gate('Client Tasks row actions stay pinned and fully visible',
   /\.at-col-acts \{[^}]*position: sticky/.test(css)
   && !/\.at-acts \{[^}]*opacity/.test(css));
 gate('every empty state offers a primary button, not only "click + …" text',
-  (indexHtml.match(/class="empty-state"/g) || []).length === (indexHtml.match(/class="btn primary empty-cta"/g) || []).length);
+  (indexHtml.match(/class="(empty-state|kh-empty)"/g) || []).length === (indexHtml.match(/class="btn primary empty-cta"/g) || []).length);
 gate('New Client sits in the Clients page header, like every other page\'s New button',
   /id="clients-topbar"[\s\S]*?id="clients-new-btn"[\s\S]*?id="clients-list-view"/.test(indexHtml)
   && (indexHtml.match(/data-onclick="openClientCreateModal\(\)"><span data-ic="plus"><\/span>New Client/g) || []).length === 2);

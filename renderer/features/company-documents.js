@@ -44,7 +44,7 @@ function renderCompanyDocsList() {
   if (companyDocs.length === 0) {
     grid.style.display = 'none';
     empty.hidden = false;
-    empty.querySelector('p').innerHTML = 'No company documents yet — click <strong>+ New Document</strong> to add one';
+    empty.querySelector('p').innerHTML = 'No company documents yet.';
     return;
   }
 

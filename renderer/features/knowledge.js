@@ -605,8 +605,9 @@ function renderKnowledgeList() {
   if (!shown.length) {
     const hasQuery = !!q, filtered = knowledgeFilters.size > 0;
     document.getElementById('kh-empty-title').textContent = hasQuery ? 'No search results' : filtered ? 'Nothing in this view' : 'No knowledge yet';
-    document.getElementById('kh-empty-copy').textContent = hasQuery ? 'Try fewer words, a document version, a client or system name, or a #tag.' : filtered ? 'Remove a filter to broaden this view.' : 'Drop a file here, or click New item.';
+    document.getElementById('kh-empty-copy').textContent = hasQuery ? 'Try fewer words, a document version, a client or system name, or a #tag.' : filtered ? 'Remove a filter to broaden this view.' : 'Add your first item, or drop a file here.';
     document.getElementById('kh-empty-clear').hidden = !hasQuery && !filtered;
+    document.getElementById('kh-empty-new').hidden = hasQuery || filtered;
   }
   syncKnowledgeViewCtl();
   const wheel = document.getElementById('kh-wheel'), map = document.getElementById('kh-map');

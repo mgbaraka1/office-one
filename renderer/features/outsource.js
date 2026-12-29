@@ -185,7 +185,7 @@ function renderOutsList() {
     table.style.display = 'none';
     empty.hidden = false;
     const p = empty.querySelector('p');
-    if (!outsResources.length) p.innerHTML = 'No resources yet. Click <strong>+ New Resource</strong> to add the first one.';
+    if (!outsResources.length) p.innerHTML = 'No resources yet.';
     else if (!outsFilter.search && !outsFilter.inactive) p.textContent = 'Every resource is inactive — click Show inactive to see them';
     else p.textContent = 'Nothing matches these filters';
     return;

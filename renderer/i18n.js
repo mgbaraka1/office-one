@@ -30,7 +30,11 @@
     'Show password': 'إظهار كلمة المرور', 'Hide password': 'إخفاء كلمة المرور', 'Caps Lock is on': 'مفتاح الأحرف الكبيرة مفعّل',
     'Could not change password.': 'تعذّر تغيير كلمة المرور.', 'Must change password': 'يجب تغيير كلمة المرور',
     'Today': 'اليوم', 'Tasks': 'المهام', 'External': 'خارجي',
-    'Work': 'العمل', 'Knowledge': 'المعرفة',
+    'Work': 'العمل', 'Knowledge': 'المعرفة', 'No records yet': 'لا توجد سجلات بعد', 'Show all changes': 'عرض كل التغييرات',
+    'No records for this day.': 'لا توجد سجلات لهذا اليوم.', 'No subscriptions yet.': 'لا توجد اشتراكات بعد.',
+    'No company documents yet.': 'لا توجد مستندات شركة بعد.', 'No offers or CRs yet.': 'لا توجد عروض أو طلبات تغيير بعد.',
+    'No resources yet.': 'لا توجد موارد بعد.', 'No clients yet.': 'لا يوجد عملاء بعد.',
+    'No active clients. Turn on Show archived to see the rest.': 'لا يوجد عملاء نشطون. فعّل «إظهار المؤرشفة» لرؤية البقية.',
     'Sidebar': 'الشريط الجانبي', 'Match the page, or keep a dark rail.': 'بلون الصفحة، أو شريط داكن.',
     'Sidebar colour': 'لون الشريط الجانبي', 'Light': 'فاتح', 'Dark': 'داكن', 'Same colour as the page': 'بنفس لون الصفحة', 'A dark navigation rail': 'شريط تنقل داكن',
     'Clients': 'العملاء', 'Subscriptions': 'الاشتراكات', 'Company Docs': 'مستندات الشركة',
@@ -1122,6 +1126,7 @@
     'Copy the file to this computer first, then add it': 'انسخ الملف إلى هذا الجهاز أولاً، ثم أضفه',
     'Only single files can be added': 'يمكن إضافة ملفات مفردة فقط',
     'Drop a file here, or click New item.': 'أفلت ملفاً هنا، أو انقر عنصر جديد.',
+    'Add your first item, or drop a file here.': 'أضف أول عنصر، أو أفلت ملفاً هنا.',
   });
 
   // Overview / Browse / Subscriptions / Full Backup — the workspace surfaces.
