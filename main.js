@@ -94,11 +94,20 @@ process.on('unhandledRejection', (reason) => reportFatalMainProcessError('unhand
 
 let copiedSecret = '';
 let copiedSecretTimer = null;
-function clearCopiedSecret() {
+// Never rejects: callers fire it without awaiting. Electron 44+ made clipboard
+// reads async, so a newer secret may be copied while the read is in flight —
+// the second check leaves that one to its own timer.
+async function clearCopiedSecret() {
   clearTimeout(copiedSecretTimer);
   copiedSecretTimer = null;
-  if (copiedSecret && clipboard.readText() === copiedSecret) clipboard.clear();
+  const secret = copiedSecret;
   copiedSecret = '';
+  if (!secret) return;
+  try {
+    if (await clipboard.readText() === secret && !copiedSecret) clipboard.clear();
+  } catch (err) {
+    console.error('[clipboard] could not clear the copied secret:', err);
+  }
 }
 
 // Every invoke crosses this one executable contract boundary before its
@@ -160,7 +169,10 @@ function createWindow() {
   });
   if (prefs.maximized) win.maximize();
   win.loadFile('index.html');
-  win.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  // Copy buttons need this one permission since Electron 45: writing plain,
+  // sanitized content right after a click. Reading the clipboard ('clipboard-read')
+  // and everything else stays denied.
+  win.webContents.session.setPermissionRequestHandler((_wc, permission, callback) => callback(permission === 'clipboard-sanitized-write'));
 
   // Defense in depth: the app is a single local page. Deny every renderer-created
   // window; printing uses a main-process-owned, sandboxed window below.
@@ -1158,13 +1170,13 @@ ipcMain.handle('app:confirmSaveFailure', trusted(async (_e, error, action = 'clo
 // rest this run — surfaced as a Settings banner when false (safeStorage
 // unavailable, e.g. a locked-down environment with no OS keychain).
 ipcMain.handle('security:credentialEncryptionStatus', trusted(() => ({ available: db.isCredentialEncryptionAvailable() })));
-ipcMain.handle('security:copySecret', authed((_e, value) => {
+ipcMain.handle('security:copySecret', authed(async (_e, value) => {
   const secret = String(value || '');
   if (!secret || Buffer.byteLength(secret, 'utf8') > 16 * 1024) throw new Error('Invalid secret value');
-  clearCopiedSecret();
-  clipboard.writeText(secret);
-  copiedSecret = secret;
+  clearTimeout(copiedSecretTimer);
+  copiedSecret = secret;   // before the write, so a clear in flight leaves it alone
   copiedSecretTimer = setTimeout(clearCopiedSecret, 30_000);
+  await clipboard.writeText(secret);
   return { ok: true, clearsInSeconds: 30 };
 }));
 
@@ -1378,8 +1390,10 @@ app.whenReady().then(() => {
     return;
   }
 });
-app.on('window-all-closed', () => {
-  clearCopiedSecret();
+app.on('window-all-closed', async () => {
   db.close();   // checkpoint WAL + close handle cleanly
+  // Quitting before the async read returns would leave the secret behind; the
+  // cap keeps a clipboard held by another program from blocking the exit.
+  await Promise.race([clearCopiedSecret(), new Promise(resolve => setTimeout(resolve, 1000))]);
   if (process.platform !== 'darwin') app.quit();
 });

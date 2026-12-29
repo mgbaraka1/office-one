@@ -2,7 +2,7 @@
 // Data layer — embedded SQLite (zero-config, self-contained)
 //
 // Uses Node's built-in `node:sqlite` module, which ships *inside* Electron
-// (Electron 42 bundles Node 24). That means:
+// (Electron 45 bundles Node 24). That means:
 //   • no external database engine to install (no Postgres/MySQL/etc.)
 //   • no native module to compile or rebuild — nothing to `npm install` beyond
 //     Electron itself

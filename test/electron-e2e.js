@@ -873,7 +873,7 @@ async function run() {
   // Code Notes (migration 078) in the real renderer: Markdown → marked →
   // DOMPurify → copyable code blocks; the fill-in form; the Markdown editor;
   // Import .md with its undo. Every note here is made up.
-  const codeNotes = await evaluate(`(async () => {
+  const copyButton = await evaluate(`(async () => {
     const tr = key => window.ctI18n?.t?.(key) ?? key;
     const wait = async test => { for (let i = 0; i < 60 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
     closePalette(); switchModule('knowledge');
@@ -912,8 +912,22 @@ async function run() {
       opened: overlay.classList.contains('open'),
       preview: document.getElementById('cn-fill-preview').textContent.includes('ALTER DATABASE Northwind_Test SET OFFLINE'),
     };
-    await submitCodeNoteFill();
-    fill.closed = !overlay.classList.contains('open');
+    window.__cnE2E = { target, item, host, render, fill, overlay };
+    await new Promise(r => setTimeout(r, 100)); // the form focuses its input after 50 ms
+    const box = document.querySelector('#code-note-fill-modal .modal-footer .btn.primary').getBoundingClientRect();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  })()`);
+  // A real click on Copy, in a page that has focus: since Electron 45 the
+  // clipboard refuses a write that does not come straight from the user.
+  await command('Emulation.setFocusEmulationEnabled', { enabled: true });
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await command('Input.dispatchMouseEvent', { type, ...copyButton, button: 'left', clickCount: 1 });
+  }
+  const codeNotes = await evaluate(`(async () => {
+    const tr = key => window.ctI18n?.t?.(key) ?? key;
+    const wait = async test => { for (let i = 0; i < 60 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
+    const { target, item, host, render, fill, overlay } = window.__cnE2E; delete window.__cnE2E;
+    fill.closed = await wait(() => !overlay.classList.contains('open'));
     fill.remembered = uiState.codeNoteValues?.['n' + target.id]?.db === 'Northwind_Test';
     host.remove();
     // The editor becomes a Markdown editor for a Code Note.
