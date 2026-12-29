@@ -466,6 +466,7 @@ async function loadUserPreferencesFromMain() {
     workspaceViewPrefs.canvas = prefs.canvas;
     workspaceViewPrefs.motion = prefs.motion;
     workspaceViewPrefs.scale = prefs.scale || '100';
+    workspaceViewPrefs.sidebarTone = prefs.sidebarTone === 'dark' ? 'dark' : 'light';
     applyWorkspaceViewPreferences();
     applySidebarPreference(prefs.sidebar === 'compact');
     setHiddenPages(prefs.hiddenPages);

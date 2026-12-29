@@ -3816,6 +3816,8 @@ const USER_PREFERENCES = {
   motion: { default: 'reduced', allowed: ['gentle', 'reduced'] },
   scale: { default: '100', allowed: ['80', '90', '100', '110'] },
   sidebar: { default: 'expanded', allowed: ['expanded', 'compact'] },
+  // The sidebar's colour: the page colour (light, the default) or a dark rail.
+  sidebarTone: { default: 'light', allowed: ['light', 'dark'] },
   timesheetView: { default: 'grouped', allowed: ['grouped', 'flat'] },
   // Pages this account switched off in Settings → Pages: a comma-separated
   // list of module keys, '' when every page is shown. Overview and Settings

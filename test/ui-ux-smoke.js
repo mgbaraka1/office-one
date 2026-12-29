@@ -119,7 +119,8 @@ gate('Calm Workspace exposes persistent eye-comfort controls without data APIs',
     .every(choice => html.includes(`data-workspace-choice="${choice}"`))
   && !workspaceViewCode.includes('window.api.'));
 gate('workspace preferences validate stored values and default to a calm balanced static view',
-  html.includes("Object.freeze({ density: 'balanced', canvas: 'calm', motion: 'reduced', scale: '100' })")
+  html.includes("Object.freeze({ density: 'balanced', canvas: 'calm', motion: 'reduced', scale: '100', sidebarTone: 'light' })")
+  && html.includes("['light','dark'].includes(stored.sidebarTone)")
   && html.includes("['compact','balanced','spacious'].includes(stored.density)")
   && html.includes("['calm','structured'].includes(stored.canvas)")
   && html.includes("['gentle','reduced'].includes(stored.motion)"));
@@ -455,6 +456,9 @@ gate('no decorative depth: no backdrop blur, uppercase captions or glow gradient
   !/backdrop-filter|text-transform:\s*uppercase|radial-gradient/.test(cssBody)
   && (cssBody.match(/linear-gradient\(/g) || []).length <= 1
   && /--shadow-pop:/.test(css) && /--shadow: none;/.test(css));
+gate('the sidebar is grouped into Work, Clients, Knowledge and Company',
+  ['Work', 'Clients', 'Knowledge', 'Company'].every(g => indexHtml.includes(`<div class="nav-section">${g}</div>`))
+  && (indexHtml.match(/<div class="nav-section">/g) || []).length === 4);
 
 let failed = 0;
 for (const r of results) {

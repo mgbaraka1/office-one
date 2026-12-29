@@ -485,27 +485,29 @@ replacement files before closing SQLite.
 
 ## 7. Pages & navigation
 
-Sidebar (`switchModule(name)` toggles `#module-<name>`). Pages that cover both
-sides of the work lead the list under **Workspace**; everything else is filed
-under **Internal** (the company's own work, assets and the people it pays) or
-**External** (clients and their work):
+Sidebar (`switchModule(name)` toggles `#module-<name>`), in four labelled groups:
+**Work** (daily work and its reports), **Clients** (clients and what is
+delivered to them), **Knowledge** (articles, reusable files, read-only roll-ups)
+and **Company** (the company's own records and assets). The sidebar matches the
+page colour by default; View & Comfort → Sidebar offers a dark rail
+(`sidebarTone`, per account, toggles `body.sidebar-dark`).
 
 | Group | Module | Page |
 |---|---|---|
-| Workspace | `analytics` | **Overview** (default landing page) |
+| Work | `analytics` | **Overview** (default landing page) |
 | | `timesheet` | **Timesheet** — the daily timesheet, client and internal sessions alike |
+| | `internal-tasks` | **Internal Work** (by department) |
 | | `reports` | **Reports** |
-| Internal | `internal-tasks` | **Internal Work** (by department) |
-| | `subscriptions` | **Subscriptions** |
-| | `companydocs` | **Company Docs** |
-| | `infrastructure` | **Infrastructure** — Company Infrastructure |
-| | `templates` | **Templates** |
-| | `knowledge` | **Knowledge Hub** |
-| | `outsource` | **Outsource** — external resources, their projects, hours, rates and statements |
-| External | `clients` | **Clients** |
+| Clients | `clients` | **Clients** |
 | | `all-tasks` | **Client Tasks** |
-| | `browse` | **Browse** — read-only Clients / Systems / Work Nature roll-ups |
 | | `pfm` | **Project & Finance** — Offers & CRs |
+| | `outsource` | **Outsource** — external resources, their projects, hours, rates and statements |
+| Knowledge | `knowledge` | **Knowledge Hub** |
+| | `templates` | **Templates** |
+| | `browse` | **Browse** — read-only Clients / Systems / Work Nature roll-ups |
+| Company | `companydocs` | **Company Docs** |
+| | `infrastructure` | **Infrastructure** — Company Infrastructure |
+| | `subscriptions` | **Subscriptions** |
 
 Master/detail pages (**Browse**, **Internal Work** → By Department) open on an
 entry — the last one viewed, else the first client / the busiest department —

@@ -153,56 +153,55 @@
     <span data-ic="search"></span><span class="nav-label">Quick Find</span><span class="quickfind-key" aria-hidden="true">Ctrl K</span>
   </button>
   <nav class="sidebar-nav" aria-label="Primary navigation">
-    <!-- Pages that cover both sides of the work sit above the two groups:
-         Overview (the landing page everything reports into), Today (one
-         timesheet for client and internal sessions alike) and Reports. -->
-    <div class="nav-section">Workspace</div>
+    <!-- Work: Daily work: the landing page, the timesheet, the company's own tasks, and the PDFs they roll into. -->
+    <div class="nav-section">Work</div>
     <button class="nav-item active" data-module="analytics" data-onclick="switchModule('analytics')" title="Overview">
       <span class="nav-icon" data-ic="layout-dashboard"></span><span class="nav-label">Overview</span>
     </button>
     <button class="nav-item" data-module="timesheet" data-onclick="switchModule('timesheet')" title="Timesheet" data-page-feature="timesheet">
       <span class="nav-icon" data-ic="clock"></span><span class="nav-label">Timesheet</span>
     </button>
-    <button class="nav-item" data-module="reports" data-onclick="switchModule('reports')" title="Reports" data-page-feature="reports">
-      <span class="nav-icon" data-ic="file-text"></span><span class="nav-label">Reports</span>
-    </button>
-    <!-- Internal: the company's own work and assets. -->
-    <div class="nav-section">Internal</div>
     <button class="nav-item" data-module="internal-tasks" data-onclick="switchModule('internal-tasks')" title="Internal Work" data-page-feature="internal-tasks">
       <span class="nav-icon" data-ic="building"></span><span class="nav-label">Internal Work</span>
     </button>
-    <button class="nav-item" data-module="subscriptions" data-onclick="switchModule('subscriptions')" title="Subscriptions" data-page-feature="subscriptions">
-      <span class="nav-icon" data-ic="credit-card"></span><span class="nav-label">Subscriptions</span><span class="nav-badge" id="nav-badge-subscriptions"></span>
+    <button class="nav-item" data-module="reports" data-onclick="switchModule('reports')" title="Reports" data-page-feature="reports">
+      <span class="nav-icon" data-ic="file-text"></span><span class="nav-label">Reports</span>
     </button>
-    <button class="nav-item" data-module="companydocs" data-onclick="switchModule('companydocs')" title="Company Documents" data-page-feature="companydocs">
-      <span class="nav-icon" data-ic="folder-check"></span><span class="nav-label">Company Docs</span><span class="nav-badge" id="nav-badge-companydocs"></span>
-    </button>
-    <button class="nav-item" data-module="infrastructure" data-onclick="switchModule('infrastructure')" title="Company Infrastructure" data-page-feature="infrastructure">
-      <span class="nav-icon" data-ic="server"></span><span class="nav-label">Infrastructure</span>
-    </button>
-    <button class="nav-item" data-module="templates" data-onclick="switchModule('templates')" title="Templates" data-page-feature="templates">
-      <span class="nav-icon" data-ic="layout-template"></span><span class="nav-label">Templates</span>
-    </button>
-    <button class="nav-item" data-module="knowledge" data-onclick="switchModule('knowledge')" title="Knowledge Hub" data-page-feature="knowledge">
-      <span class="nav-icon" data-ic="book-open"></span><span class="nav-label">Knowledge Hub</span><span class="nav-badge" id="nav-badge-knowledge"></span>
-    </button>
-    <button class="nav-item" data-module="outsource" data-onclick="switchModule('outsource')" title="Outsource" data-page-feature="outsource">
-      <span class="nav-icon" data-ic="users"></span><span class="nav-label">Outsource</span><span class="nav-badge" id="nav-badge-outsource"></span>
-    </button>
-    <!-- External: clients and their work. -->
-    <div class="nav-section">External</div>
+    <!-- Clients: Clients and everything delivered to them. -->
+    <div class="nav-section">Clients</div>
     <button class="nav-item" data-module="clients" data-onclick="switchModule('clients')" title="Clients" data-page-feature="clients">
       <span class="nav-icon" data-ic="layers"></span><span class="nav-label">Clients</span><span class="nav-badge" id="nav-badge-clients"></span>
     </button>
     <button class="nav-item" data-module="all-tasks" data-onclick="switchModule('all-tasks')" title="Client Tasks" data-page-feature="all-tasks">
       <span class="nav-icon" data-ic="list"></span><span class="nav-label">Client Tasks</span>
     </button>
-    <!-- Browse: read-only roll-ups of all logged work by company or system. -->
+    <button class="nav-item" data-module="pfm" data-onclick="switchModule('pfm')" title="Project &amp; Finance" data-page-feature="pfm">
+      <span class="nav-icon" data-ic="briefcase"></span><span class="nav-label">Project &amp; Finance</span><span class="nav-badge" id="nav-badge-pfm"></span>
+    </button>
+    <button class="nav-item" data-module="outsource" data-onclick="switchModule('outsource')" title="Outsource" data-page-feature="outsource">
+      <span class="nav-icon" data-ic="users"></span><span class="nav-label">Outsource</span><span class="nav-badge" id="nav-badge-outsource"></span>
+    </button>
+    <!-- Knowledge: What the team knows: articles, reusable files, and read-only roll-ups of logged work. -->
+    <div class="nav-section">Knowledge</div>
+    <button class="nav-item" data-module="knowledge" data-onclick="switchModule('knowledge')" title="Knowledge Hub" data-page-feature="knowledge">
+      <span class="nav-icon" data-ic="book-open"></span><span class="nav-label">Knowledge Hub</span><span class="nav-badge" id="nav-badge-knowledge"></span>
+    </button>
+    <button class="nav-item" data-module="templates" data-onclick="switchModule('templates')" title="Templates" data-page-feature="templates">
+      <span class="nav-icon" data-ic="layout-template"></span><span class="nav-label">Templates</span>
+    </button>
     <button class="nav-item" data-module="browse" data-onclick="switchModule('browse')" title="Browse">
       <span class="nav-icon" data-ic="compass"></span><span class="nav-label">Browse</span>
     </button>
-    <button class="nav-item" data-module="pfm" data-onclick="switchModule('pfm')" title="Project &amp; Finance" data-page-feature="pfm">
-      <span class="nav-icon" data-ic="briefcase"></span><span class="nav-label">Project &amp; Finance</span><span class="nav-badge" id="nav-badge-pfm"></span>
+    <!-- Company: The company's own records and assets. -->
+    <div class="nav-section">Company</div>
+    <button class="nav-item" data-module="companydocs" data-onclick="switchModule('companydocs')" title="Company Documents" data-page-feature="companydocs">
+      <span class="nav-icon" data-ic="folder-check"></span><span class="nav-label">Company Docs</span><span class="nav-badge" id="nav-badge-companydocs"></span>
+    </button>
+    <button class="nav-item" data-module="infrastructure" data-onclick="switchModule('infrastructure')" title="Company Infrastructure" data-page-feature="infrastructure">
+      <span class="nav-icon" data-ic="server"></span><span class="nav-label">Infrastructure</span>
+    </button>
+    <button class="nav-item" data-module="subscriptions" data-onclick="switchModule('subscriptions')" title="Subscriptions" data-page-feature="subscriptions">
+      <span class="nav-icon" data-ic="credit-card"></span><span class="nav-label">Subscriptions</span><span class="nav-badge" id="nav-badge-subscriptions"></span>
     </button>
   </nav>
   <div class="sidebar-footer">
@@ -2942,6 +2941,13 @@
         <div class="workspace-choice-group two" role="group" aria-label="Workspace canvas">
           <button class="workspace-choice" type="button" data-workspace-choice="canvas:calm" data-onclick="setWorkspaceView('canvas','calm')"><strong>Calm</strong><span>Clean, quiet surfaces</span></button>
           <button class="workspace-choice" type="button" data-workspace-choice="canvas:structured" data-onclick="setWorkspaceView('canvas','structured')"><strong>Structured</strong><span>Subtle alignment grid</span></button>
+        </div>
+      </div>
+      <div class="workspace-view-section">
+        <div class="workspace-view-label">Sidebar<small>Match the page, or keep a dark rail.</small></div>
+        <div class="workspace-choice-group two" role="group" aria-label="Sidebar colour">
+          <button class="workspace-choice" type="button" data-workspace-choice="sidebarTone:light" data-onclick="setWorkspaceView('sidebarTone','light')"><strong>Light</strong><span>Same colour as the page</span></button>
+          <button class="workspace-choice" type="button" data-workspace-choice="sidebarTone:dark" data-onclick="setWorkspaceView('sidebarTone','dark')"><strong>Dark</strong><span>A dark navigation rail</span></button>
         </div>
       </div>
       <div class="workspace-view-section">

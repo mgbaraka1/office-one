@@ -1396,9 +1396,9 @@ async function run() {
     const clientTileGone = !document.querySelector('#client-detail-tabs [data-client-tab="pfm"]')
       && !!document.querySelector('#client-detail-tabs [data-client-tab="servers"]');
     const heading = (en, ar) => [...document.querySelectorAll('#sidebar .nav-section')].find(h => h.textContent.trim() === en || h.textContent.trim() === ar);
-    const externalHeading = heading('External', 'خارجي');
-    const internalHeading = heading('Internal', 'داخلي');
-    // External keeps Browse (not hideable), so its heading stays; Internal is
+    const externalHeading = heading('Knowledge', 'المعرفة');
+    const internalHeading = heading('Company', 'الشركة');
+    // Knowledge keeps Browse (not hideable), so its heading stays; Company is
     // all hideable pages, so hiding every one of them hides its heading.
     ['clients', 'all-tasks'].forEach(p => togglePageHidden(p, true));
     const leftClients = activeModule === 'analytics';

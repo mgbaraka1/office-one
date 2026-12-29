@@ -843,7 +843,7 @@ function toggleTheme() {
 // Per-account, same convention as theme above. Focus Mode is not persisted at
 // all (neither per-account nor per-machine), so navigation is always present
 // again after a fresh launch.
-const WORKSPACE_VIEW_DEFAULTS = Object.freeze({ density: 'balanced', canvas: 'calm', motion: 'reduced', scale: '100' });
+const WORKSPACE_VIEW_DEFAULTS = Object.freeze({ density: 'balanced', canvas: 'calm', motion: 'reduced', scale: '100', sidebarTone: 'light' });
 let workspaceViewPrefs = Object.assign({}, WORKSPACE_VIEW_DEFAULTS);
 function loadWorkspaceViewPrefs() {
   try {
@@ -852,6 +852,7 @@ function loadWorkspaceViewPrefs() {
     if (['calm','structured'].includes(stored.canvas)) workspaceViewPrefs.canvas = stored.canvas;
     if (['gentle','reduced'].includes(stored.motion)) workspaceViewPrefs.motion = stored.motion;
     if (['80','90','100','110'].includes(stored.scale)) workspaceViewPrefs.scale = stored.scale;
+    if (['light','dark'].includes(stored.sidebarTone)) workspaceViewPrefs.sidebarTone = stored.sidebarTone;
   } catch (e) {
     workspaceViewPrefs = Object.assign({}, WORKSPACE_VIEW_DEFAULTS);
   }
@@ -861,6 +862,7 @@ function applyWorkspaceViewPreferences() {
   document.body.classList.toggle('workspace-calm', workspaceViewPrefs.canvas === 'calm');
   document.body.classList.toggle('workspace-structured', workspaceViewPrefs.canvas === 'structured');
   document.body.classList.toggle('workspace-reduced-motion', workspaceViewPrefs.motion === 'reduced');
+  document.body.classList.toggle('sidebar-dark', workspaceViewPrefs.sidebarTone === 'dark');
   applyUiScale(workspaceViewPrefs.scale);
   document.querySelectorAll('[data-workspace-choice]:not([data-workspace-choice^="theme:"])').forEach(btn => {
     const [key, value] = btn.dataset.workspaceChoice.split(':');
@@ -874,6 +876,7 @@ function setWorkspaceView(key, value) {
     canvas: ['calm','structured'],
     motion: ['gentle','reduced'],
     scale: ['80','90','100','110'],
+    sidebarTone: ['light','dark'],
   };
   if (!allowed[key]?.includes(value)) return;
   workspaceViewPrefs[key] = value;
