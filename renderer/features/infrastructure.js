@@ -103,8 +103,6 @@ function buildInfrastructureCard(entry) {
   card.dataset.type = entry.type || 'NONE';
 
   const head = pjMk('header', 'infra-head');
-  head.insertAdjacentHTML('beforeend',
-    '<span class="infra-head-bg" aria-hidden="true"><svg class="infra-rings" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="34"/></svg></span>');
   const iconTile = pjMk('span', 'infra-icon');
   iconTile.innerHTML = ic(INFRA_TYPE_ICONS[entry.type] || 'wrench');
   head.appendChild(iconTile);

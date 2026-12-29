@@ -1853,7 +1853,7 @@ function openMaintenanceRestoreConfirm(row, filename) {
   input.type = 'text'; input.placeholder = 'Type "' + filename + '" to confirm';
   const restoreBtn = pjMk('button', 'btn', 'Restore Now');
   restoreBtn.disabled = true;
-  restoreBtn.style.cssText = 'background:var(--bad);color:#fff;border-color:var(--bad)';
+  restoreBtn.style.cssText = 'background:var(--bad);color:var(--surface-1);border-color:var(--bad)';
   const cancelBtn = pjMk('button', 'btn', 'Cancel');
   input.addEventListener('input', () => { restoreBtn.disabled = input.value !== filename; });
   cancelBtn.addEventListener('click', () => confirmBox.remove());

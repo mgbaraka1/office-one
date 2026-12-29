@@ -57,7 +57,7 @@ gate('report previews export accessible CSV data as well as PDF',
   && main.includes("ipcMain.handle('report:exportCSV'")
   && preload.includes('exportCSV:'));
 
-gate('primary action color meets the high-contrast workspace token', html.includes('--primary: #C96442;'));
+gate('primary action colour carries white text at 4.5:1+ (WCAG AA)', html.includes('--accent: #3B4FC4;') && html.includes('--primary: var(--accent);'));
 gate('modal close buttons receive a generated accessible name', html.includes("el.classList.contains('modal-close') && !el.title") && html.includes("el.title = 'Close dialog'"));
 gate('segmented controls and navigation expose state', html.includes("setAttribute('aria-pressed'") && html.includes("setAttribute('aria-current', 'page')"));
 gate('field validation exposes aria-invalid and readable messages', html.includes("setAttribute('aria-invalid', 'true')") && html.includes('field-error-message'));
@@ -127,7 +127,7 @@ gate('direct workspace removes decorative depth and keeps record actions visible
   !/VISION 2026|DIRECT WORKSPACE/.test(html)
   && html.includes('#main::before { display: none; }')
   && html.includes('.page-title::after { display: none; }')
-  && html.includes('.row-actions,')
+  && !/row-actions \{[^}]*opacity: 0/.test(html)
   && html.includes('No decorative movement')
   && html.includes('Quick actions')
   && html.includes('<span class="brand-full">Office ONE</span>'));
@@ -144,8 +144,8 @@ gate('density and motion modes cover major work surfaces',
   && html.includes('body[data-density="compact"] .kh-row')
   && html.includes('body[data-density="spacious"] .cd-card')
   && html.includes('body.workspace-reduced-motion *'));
-gate('hover-revealed actions remain visible to keyboard and touch users',
-  html.includes('tbody tr:focus-within td .row-actions')
+gate('row actions are always visible, and card actions stay reachable by keyboard and touch',
+  !/row-actions \{[^}]*opacity: 0/.test(html)
   && html.includes('.pj-card:focus .pj-card-open')
   && html.includes('@media (hover: none), (pointer: coarse)'));
 gate('advanced Browse destinations remain available in the command palette', html.includes("label: 'Browse — Companies'") && html.includes("label: 'Browse — Systems'"));
@@ -405,9 +405,9 @@ gate('the sidebar has exactly one set of narrow-window width rules',
 gate('the menu fits a 1280×720 window (short-window sidebar rules) and its scrollbar is visible at rest',
   /@media \(max-height: 820px\) \{[\s\S]*?\.nav-item \{ min-height: 30px/.test(css)
   && !/\.sidebar-nav::-webkit-scrollbar-thumb \{ background: transparent/.test(css));
-gate('Client Tasks row actions stay pinned and faintly visible',
+gate('Client Tasks row actions stay pinned and fully visible',
   /\.at-col-acts \{[^}]*position: sticky/.test(css)
-  && css.includes('.at-table tbody tr td .at-acts { opacity: .5;'));
+  && !/\.at-acts \{[^}]*opacity/.test(css));
 gate('every empty state offers a primary button, not only "click + …" text',
   (indexHtml.match(/class="empty-state"/g) || []).length === (indexHtml.match(/class="btn primary empty-cta"/g) || []).length);
 gate('New Client sits in the Clients page header, like every other page\'s New button',
@@ -428,7 +428,7 @@ gate('chart and Browse copy built in template literals goes through cpT() (i18n 
 gate('labels say Client and Work Nature, not Company and Natural',
   !/<label>Natural<\/label>|<label>Company<\/label>/.test(indexHtml)
   && !html.includes("label: 'Natural'") && !html.includes("mkField('Company'"));
-gate('muted text meets AA contrast on the light surfaces', /--muted: #675f52;/.test(css));
+gate('muted text meets AA contrast on the light surfaces', /--muted: #596070;/.test(css));
 // CSS cleanup (2026-12): one token block, one control system, warm colours.
 const rootBlocks = (css.match(/^ {4}:root\s*\{/gm) || []).length; // top level only; the forced-colors one is nested
 gate('every app-wide token is defined in one :root block (plus Code Notes\' local one)',
@@ -440,7 +440,21 @@ gate('buttons, segmented switches and filter chips share one control height',
   /\.seg-ctl, \.filter-chips \{[^}]*min-height: var\(--control-h\)/.test(css)
   && /\.btn \{\s*min-height: var\(--control-h\)/.test(css));
 gate('the Windows high-contrast block is last, so no theme layer overrides it',
-  css.trimEnd().endsWith('}') && css.lastIndexOf('@media (forced-colors: active)') > css.lastIndexOf('FINAL POLISH'));
+  css.trimEnd().endsWith('}') && css.lastIndexOf('@media (forced-colors: active)') === css.lastIndexOf('@media')
+  && !/LOGIN FINISH|LOGIN SIGNATURE|FINAL POLISH/.test(css));
+
+// Calm-by-default design system (2026-12): everything reads from the tokens.
+const cssBody = css.slice(css.indexOf('/* App font'), css.lastIndexOf('@media (forced-colors: active)'))
+  .replace(/@font-face\s*\{[^}]*\}/g, '');
+gate('three font weights, the type scale and three radii — all from tokens',
+  !/font-weight:\s*\d/.test(cssBody) && !/font-size:\s*[\d.]+px/.test(cssBody)
+  && !/border-radius:\s*[\d.]+(px|%)/.test(cssBody)
+  && /--fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;/.test(css)
+  && /--r-sm: 6px; --r: 10px; --r-pill: 999px;/.test(css));
+gate('no decorative depth: no backdrop blur, uppercase captions or glow gradients; one floating shadow',
+  !/backdrop-filter|text-transform:\s*uppercase|radial-gradient/.test(cssBody)
+  && (cssBody.match(/linear-gradient\(/g) || []).length <= 1
+  && /--shadow-pop:/.test(css) && /--shadow: none;/.test(css));
 
 let failed = 0;
 for (const r of results) {

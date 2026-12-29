@@ -19,29 +19,25 @@
   <svg class="auth-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="auth-tile" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#251E17"/>
-        <stop offset="1" stop-color="#12100C"/>
+        <stop offset="0" stop-color="#20264A"/>
+        <stop offset="1" stop-color="#0E1124"/>
       </linearGradient>
       <linearGradient id="auth-ring" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#E89A72"/>
-        <stop offset="1" stop-color="#C96442"/>
+        <stop offset="0" stop-color="#A3AEFF"/>
+        <stop offset="1" stop-color="#5566F2"/>
       </linearGradient>
     </defs>
   </svg>
   <!-- Brand side: the mark, today's date and time, and where the data lives.
        Informational only; the form is the whole gate. Hidden on narrow windows. -->
   <aside class="auth-aside" aria-hidden="true">
-    <svg class="auth-rings" viewBox="0 0 600 600" focusable="false">
-      <circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="185"/>
-      <circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="295"/>
-    </svg>
     <div class="auth-aside-top">
       <!-- Same artwork as build/icon.svg and the sidebar mark; own gradient ids. -->
       <span class="auth-mark">
         <svg viewBox="0 0 256 256" focusable="false">
           <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#auth-tile)"/>
           <circle cx="128" cy="128" r="73" fill="none" stroke="url(#auth-ring)" stroke-width="25"/>
-          <path d="M106 107 L130 85 L130 171" fill="none" stroke="#F7EFE6"
+          <path d="M106 107 L130 85 L130 171" fill="none" stroke="#EEF0FF"
                 stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>
@@ -72,7 +68,7 @@
         <svg viewBox="0 0 256 256" focusable="false">
           <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#auth-tile)"/>
           <circle cx="128" cy="128" r="73" fill="none" stroke="url(#auth-ring)" stroke-width="25"/>
-          <path d="M106 107 L130 85 L130 171" fill="none" stroke="#F7EFE6"
+          <path d="M106 107 L130 85 L130 171" fill="none" stroke="#EEF0FF"
                 stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>
@@ -133,17 +129,17 @@
         <svg viewBox="0 0 256 256" focusable="false">
           <defs>
             <linearGradient id="brand-tile" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#251E17"/>
-              <stop offset="1" stop-color="#12100C"/>
+              <stop offset="0" stop-color="#20264A"/>
+              <stop offset="1" stop-color="#0E1124"/>
             </linearGradient>
             <linearGradient id="brand-ring" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#E89A72"/>
-              <stop offset="1" stop-color="#C96442"/>
+              <stop offset="0" stop-color="#A3AEFF"/>
+              <stop offset="1" stop-color="#5566F2"/>
             </linearGradient>
           </defs>
           <rect x="0" y="0" width="256" height="256" rx="56" fill="url(#brand-tile)"/>
           <circle cx="128" cy="128" r="73" fill="none" stroke="url(#brand-ring)" stroke-width="25"/>
-          <path d="M106 107 L130 85 L130 171" fill="none" stroke="#F7EFE6"
+          <path d="M106 107 L130 85 L130 171" fill="none" stroke="#EEF0FF"
                 stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>
@@ -284,13 +280,8 @@
     <!-- ── Hero: greeting, the two ways to start, and period-independent
          "right now" chips (today, owed to Outsource, what needs attention). ── -->
     <div class="dash-hero">
-      <!-- The login screen's brand side, carried onto Overview: the logo's
-           rings behind, and today's clock with Gregorian and Hijri dates
-           (filled by renderDashToday in workspace.js; Intl localizes it). -->
-      <svg class="dash-rings" viewBox="0 0 600 600" focusable="false" aria-hidden="true">
-        <circle cx="300" cy="300" r="120"/><circle cx="300" cy="300" r="185"/>
-        <circle cx="300" cy="300" r="250"/><circle cx="300" cy="300" r="295"/>
-      </svg>
+      <!-- Today's clock with Gregorian and Hijri dates sits quietly at the
+           end (filled by renderDashToday in workspace.js; Intl localizes it). -->
       <div class="dash-greeting">
         <h1 id="dash-hello">Welcome back</h1>
         <p id="dash-date" data-i18n-ignore></p>
@@ -415,7 +406,7 @@
             <label for="rmod-daily-to">To</label>
             <input type="date" id="rmod-daily-to" />
           </div>
-          <button class="btn primary" data-onclick="genDailyReport()">Generate →</button>
+          <button class="btn" data-onclick="genDailyReport()">Generate →</button>
         </div>
       </div>
 
@@ -441,7 +432,7 @@
             <label for="rmod-period-month">Month</label>
             <input type="month" id="rmod-period-month" />
           </div>
-          <button class="btn primary" data-onclick="genPeriodReport()">Generate →</button>
+          <button class="btn" data-onclick="genPeriodReport()">Generate →</button>
         </div>
       </div>
 
@@ -456,7 +447,7 @@
             <label for="rmod-ot-month">Month</label>
             <input type="month" id="rmod-ot-month" />
           </div>
-          <button class="btn primary" data-onclick="genOvertimeReport()">Generate →</button>
+          <button class="btn" data-onclick="genOvertimeReport()">Generate →</button>
         </div>
       </div>
 
@@ -467,7 +458,7 @@
         </div>
         <div class="rmod-card-desc">The full list of recurring subscriptions — cost, billing cycle, end &amp; renewal dates and how soon each renews, with monthly / yearly spend totals per currency.</div>
         <div class="rmod-card-controls">
-          <button class="btn primary" data-onclick="genSubscriptionsReport()">Generate →</button>
+          <button class="btn" data-onclick="genSubscriptionsReport()">Generate →</button>
         </div>
       </div>
 

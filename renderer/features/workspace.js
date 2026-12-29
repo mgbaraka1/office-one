@@ -1123,7 +1123,8 @@ const AN_TYPE_COLORS = {
   'WORK_TIME': 'var(--chart-1)', 'OVERTIME': 'var(--chart-2)', 'TRAINING': 'var(--chart-3)',
   'LEAVE': 'var(--chart-4)', 'HOLIDAY': 'var(--chart-5)', 'OTHER': 'var(--chart-6)',
 };
-const AN_FALLBACK = ['#a855f7', '#84cc16', '#14b8a6', '#f97316', '#0ea5e9', '#d946ef'];
+// Same order as --chart-1…6, so a page's colours never shift between charts.
+const AN_FALLBACK = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
 let _anTrendSeq = 0;   // monotonic id source for per-trend SVG gradients
 
 function anFmtHrs(mins) {
@@ -1795,7 +1796,7 @@ async function chooseFullBackupForRestore(btnId) {
   input.placeholder = 'Type "' + selected.name + '" to confirm';
   const restoreBtn = pjMk('button', 'btn', 'Restore Everything Now');
   restoreBtn.disabled = true;
-  restoreBtn.style.cssText = 'background:var(--bad);color:#fff;border-color:var(--bad)';
+  restoreBtn.style.cssText = 'background:var(--bad);color:var(--surface-1);border-color:var(--bad)';
   const cancelBtn = pjMk('button', 'btn', 'Cancel');
   input.addEventListener('input', () => { restoreBtn.disabled = input.value !== selected.name; });
   cancelBtn.addEventListener('click', () => host.innerHTML = '');

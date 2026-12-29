@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
   <defs>
-    <!-- Warm dark tile plus terracotta mark: the same identity the app wears in
-         renderer/app.css (sidebar #1c1712, primary #C96442 to #E0855D). -->
+    <!-- Dark navy tile plus indigo mark, matching the logo in index.html and the
+         indigo accent in renderer/app.css. -->
     <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#251E17"/>
-      <stop offset="1" stop-color="#12100C"/>
+      <stop offset="0" stop-color="#20264A"/>
+      <stop offset="1" stop-color="#0E1124"/>
     </linearGradient>
     <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#E89A72"/>
-      <stop offset="1" stop-color="#C96442"/>
+      <stop offset="0" stop-color="#A3AEFF"/>
+      <stop offset="1" stop-color="#5566F2"/>
     </linearGradient>
   </defs>
 
@@ -19,6 +19,6 @@
   <circle cx="128" cy="128" r="73" fill="none" stroke="url(#mark)" stroke-width="25"/>
 
   <!-- the 1, set inside the counter -->
-  <path d="M106 107 L130 85 L130 171" fill="none" stroke="#F7EFE6"
+  <path d="M106 107 L130 85 L130 171" fill="none" stroke="#EEF0FF"
         stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

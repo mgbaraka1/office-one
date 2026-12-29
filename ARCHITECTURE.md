@@ -640,21 +640,28 @@ through `webFrame.setZoomFactor` (preload clamps it to 0.5–2).
 - **Every modal gets a focus trap and initial focus for free** via
   `watchModalFocusTraps()`. Similarly `watchAriaLabels()` / `syncControlSemantics()`
   give dynamically created controls their names/roles/state automatically.
-- **One page chrome.** Every page header is title tile + title + subtitle on the
-  start side and the page's search and primary **New …** button on the end side
-  (`.topbar-right`); every `.empty-state` carries a `.btn.primary.empty-cta` that
-  runs the same action as that header button. The shared chrome (title tile,
-  header/list search fields, uppercase table captions, empty states, the one
-  control system for buttons / segmented switches / filter chips / toolbar
-  selects, status badges, table cards) is styled once, in the **FINAL POLISH**
-  block near the end of `app.css` — restyle it there rather than adding another
-  pass. The sidebar's narrow (≤1050 px) and short
-  (≤820 px tall) rules live in one place beside the SIDEBAR block; a 1280×720
-  window shows the whole menu, which the e2e checks.
+- **One page chrome, calm by default.** Every page header is a plain title +
+  subtitle on the start side (no icon tile) and the page's search and its one
+  primary **New …** button on the end side (`.topbar-right`); other header
+  buttons are ghost buttons. Every `.empty-state` carries a
+  `.btn.primary.empty-cta` that runs the same action as that header button. The
+  accent is kept for the primary action, the active nav item, the focus ring and
+  key links; active segments and chips are a neutral raised surface. Shared
+  chrome (page header, segmented control / filter chips, buttons, status badge,
+  tables, modal, empty state) is styled once in its own section of `app.css` —
+  restyle it there rather than adding an override pass at the end of the file
+  (`ui-ux-smoke` fails if the old LOGIN FINISH / LOGIN SIGNATURE / FINAL POLISH
+  layers come back). The sidebar's narrow (≤1050 px) and short (≤820 px tall)
+  rules live beside the SIDEBAR block; a 1280×720 window shows the whole menu,
+  which the e2e checks.
 - **Search-select and Escape.** The picker opens on focus; with nothing typed,
   Escape closes the picker *and* lets the dialog close, so one press leaves.
 - **Design tokens only.** Colors, radii, spacing, shadows and transitions come from
-  `:root` custom properties, all defined in the **DESIGN TOKENS** block at the top
+  `:root` custom properties: three weights (`--fw-regular/medium/semibold`), the
+  `--fs-*` type scale, three radii (`--r-sm`, `--r`, `--r-pill`), one floating
+  shadow (`--shadow-pop`, for menus, popovers and modals only), no blur, no
+  uppercase captions and no decorative gradients — `ui-ux-smoke` checks all of
+  these. They are all defined in the **DESIGN TOKENS** block at the top
   of `app.css` (light), with dark overrides in the block right after it. Nothing
   later redefines a token on `:root` (only feature-local ones such as Code Notes'
   `--cn-*`); `ui-ux-smoke` fails if the old token layers come back. Status
