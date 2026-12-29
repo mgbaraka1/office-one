@@ -1,5 +1,51 @@
 [
   {
+    "version": "8.29.0",
+    "date": "2026-12-29",
+    "kind": "feat",
+    "title": {
+      "en": "Company Infrastructure, a calmer look, and stronger security",
+      "ar": "البنية التحتية للشركة، ومظهر أهدأ، وأمان أقوى"
+    },
+    "notes": [
+      {
+        "en": "New Infrastructure page for the company's own VPNs, servers, consoles, network devices and cloud services. Passwords are stored encrypted.",
+        "ar": "صفحة جديدة للبنية التحتية تجمع اتصالات VPN والخوادم ولوحات الإدارة وأجهزة الشبكة والخدمات السحابية الخاصة بالشركة. تُحفظ كلمات المرور مشفّرة."
+      },
+      {
+        "en": "A calmer look across the app: one indigo accent, flatter pages, clearer text and a new icon, in light and dark themes.",
+        "ar": "مظهر أهدأ في كل التطبيق: لون نيلي واحد، وصفحات أبسط، ونص أوضح، وأيقونة جديدة، في المظهرين الفاتح والداكن."
+      },
+      {
+        "en": "The sidebar is grouped into Work, Clients, Knowledge and Company. Choose a light or dark sidebar in View & Comfort.",
+        "ar": "الشريط الجانبي مقسّم إلى العمل والعملاء والمعرفة والشركة. اختر شريطاً جانبياً فاتحاً أو داكناً من «العرض والراحة»."
+      },
+      {
+        "en": "Security: the app now runs on a supported version of its engine (Electron 45). Copied passwords still clear from the clipboard after 30 seconds.",
+        "ar": "الأمان: يعمل التطبيق الآن على إصدار مدعوم من محركه (Electron 45). وما زالت كلمات المرور المنسوخة تُمسح من الحافظة بعد 30 ثانية."
+      },
+      {
+        "en": "Knowledge Hub has one search box, Client and System filters, and the rest under More filters.",
+        "ar": "في مركز المعرفة مربع بحث واحد، وتصفية بالعميل والنظام، والبقية ضمن «عوامل تصفية أخرى»."
+      },
+      {
+        "en": "Dates look the same on every page, and New buttons sit in the page header and on empty pages.",
+        "ar": "تظهر التواريخ بالشكل نفسه في كل الصفحات، وأزرار الإضافة موجودة في أعلى الصفحة وفي الصفحات الفارغة."
+      },
+      {
+        "en": "Client cards show only the records a client has, and What's New shows three notes first with the rest one click away.",
+        "ar": "تعرض بطاقات العملاء السجلات الموجودة فقط، وتعرض صفحة الجديد ثلاث ملاحظات أولاً والبقية بنقرة واحدة."
+      },
+      {
+        "en": "Fixed a false \"may not have saved\" message that could appear when nothing had gone wrong.",
+        "ar": "إصلاح رسالة خاطئة عن احتمال عدم الحفظ كانت قد تظهر دون وجود أي مشكلة."
+      }
+    ],
+    "technical": [
+      "Migration 082 adds infrastructure_entries and the INFRA_TYPE lookup seeds. Electron 42 to 45.8.2: the clipboard module is async, and only clipboard-sanitized-write is permitted. app.css is one token block. npm audit reports 0 findings; version-scoped overrides cover electron-builder's pins."
+    ]
+  },
+  {
     "version": "8.28.0",
     "date": "2026-11-20",
     "kind": "feat",
