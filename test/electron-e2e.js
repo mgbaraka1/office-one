@@ -1684,6 +1684,12 @@ async function removeDataDir(dir) {
 run().catch(error => {
   console.error('FAIL  Electron E2E smoke');
   console.error(error.stack || String(error));
+  // As an annotation the reason shows on the run's summary page; the log itself
+  // needs a GitHub sign-in. Only fixture data ever reaches this message.
+  if (process.env.GITHUB_ACTIONS) {
+    const text = String(error.stack || error).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+    console.log('::error title=Electron E2E::' + text);
+  }
   process.exitCode = 1;
 }).finally(async () => {
   try { socket?.close(); } catch {}
