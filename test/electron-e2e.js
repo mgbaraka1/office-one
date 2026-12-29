@@ -1550,14 +1550,24 @@ async function run() {
   if (!tsRace.pendingSaved) throw new Error('A pending Timesheet edit was lost when switching day');
   if (!tsRace.dayAKept) throw new Error("A save running across a day switch deleted the previous day's session");
 
+  // The menu shows every page on a small laptop: 1280×720, and the ~600 px that a
+  // scaled screen leaves. A hidden window applies media queries up to a second
+  // after its size changes, so wait for the menu to fit; one that never does fails.
+  for (const height of [600, 720]) {
+    await command('Emulation.setDeviceMetricsOverride', { width: 1280, height, deviceScaleFactor: 1, mobile: false });
+    const menu = await evaluate(`(async () => {
+      const nav = document.querySelector('.sidebar-nav');
+      const cutOff = () => { const bottom = nav.getBoundingClientRect().bottom;
+        return [...nav.querySelectorAll('.nav-item')].filter(item => item.offsetParent && item.getBoundingClientRect().bottom > bottom + 1).map(item => item.dataset.module); };
+      for (let i = 0; i < 100 && (innerHeight !== ${height} || cutOff().length); i++) await new Promise(r => setTimeout(r, 100));
+      return { cutOff: cutOff(), size: [innerWidth, innerHeight, nav.clientHeight, nav.scrollHeight].join() };
+    })()`);
+    if (menu.cutOff.length) throw new Error(`Sidebar pages cut off at 1280×${height}: ${menu.cutOff.join(', ')} (${menu.size})`);
+  }
   // Pre-demo review fixes, checked in the real renderer at a 1280×720 laptop size.
-  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   await new Promise(resolve => setTimeout(resolve, 300));
   const polish = await evaluate(`(async () => {
     switchModule('analytics');
-    const nav = document.querySelector('.sidebar-nav'), navBottom = nav.getBoundingClientRect().bottom;
-    const cutOff = [...nav.querySelectorAll('.nav-item')].filter(item => item.offsetParent && item.getBoundingClientRect().bottom > navBottom + 1)
-      .map(item => item.dataset.module);
     const dates = [fmtDisplayDate('2026-12-08'), fmtDisplayDate(''), fmtDisplayDate('not a date')];
     // One Escape closes Add Record even though its task picker opened on focus.
     switchModule('timesheet'); await openModal(); await new Promise(r => setTimeout(r, 250));
@@ -1578,10 +1588,9 @@ async function run() {
     const actsRect = acts && acts.getBoundingClientRect();
     const actsVisible = !!acts && Number(getComputedStyle(acts).opacity) > 0.3 && actsRect.right <= innerWidth;
     switchModule('analytics');
-    return { cutOff, dates, openedWithMenu, closedAfterOneEsc, browseSelected, browseState, actsVisible };
+    return { dates, openedWithMenu, closedAfterOneEsc, browseSelected, browseState, actsVisible };
   })()`);
   await command('Emulation.clearDeviceMetricsOverride');
-  if (polish.cutOff.length) throw new Error('Sidebar pages cut off at 1280×720: ' + polish.cutOff.join(', '));
   if (!['8 Dec 2026', '8 ديسمبر 2026'].includes(polish.dates[0]) || polish.dates[1] !== '' || polish.dates[2] !== '') throw new Error('fmtDisplayDate: ' + JSON.stringify(polish.dates));
   if (!polish.openedWithMenu || !polish.closedAfterOneEsc) throw new Error('Add Record did not close on one Escape: ' + JSON.stringify(polish));
   if (!polish.browseSelected) throw new Error('Browse did not open on its first client: ' + JSON.stringify(polish.browseState));
@@ -1598,7 +1607,7 @@ async function run() {
   console.log(`PASS  Electron launched with isolated data at ${root}`);
   console.log('PASS  First-run account setup completed through the real renderer');
   console.log('PASS  Company Infrastructure saves an entry, masks its password and deletes it');
-  console.log('PASS  At 1280×720 every page is in the menu, dates read 8 Dec 2026, one Escape closes Add Record, Browse opens on a client, and Client Tasks actions show');
+  console.log('PASS  At 1280×720 and 1280×600 every page is in the menu; dates read 8 Dec 2026, one Escape closes Add Record, Browse opens on a client, and Client Tasks actions show');
   console.log('PASS  Login language selector controls the setup and authenticated session language');
   console.log('PASS  Authenticated pages expose no language switch and cannot override the login choice');
   console.log('PASS  Context-isolated preload IPC created and searched a knowledge item');

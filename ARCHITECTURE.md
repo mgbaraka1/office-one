@@ -653,8 +653,8 @@ through `webFrame.setZoomFactor` (preload clamps it to 0.5–2).
   tables, modal, empty state) is styled once in its own section of `app.css` —
   restyle it there rather than adding an override pass at the end of the file
   (`ui-ux-smoke` fails if the old LOGIN FINISH / LOGIN SIGNATURE / FINAL POLISH
-  layers come back). The sidebar's narrow (≤1050 px) and short (≤820 px tall)
-  rules live beside the SIDEBAR block; a 1280×720 window shows the whole menu,
+  layers come back). The sidebar's narrow (≤1050 px) and short (≤820 and ≤680 px tall)
+  rules live beside the SIDEBAR block; a 1280×600 window shows the whole menu,
   which the e2e checks.
 - **Search-select and Escape.** The picker opens on focus; with nothing typed,
   Escape closes the picker *and* lets the dialog close, so one press leaves.

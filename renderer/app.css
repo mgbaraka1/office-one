@@ -431,6 +431,15 @@
       .sidebar-footer { padding-top: 2px; }
       .sidebar-user { padding-block: 2px; }
     }
+    /* A 720p laptop, or 1080p scaled to 150%, leaves about 600 px once the
+       taskbar and title bar are taken: tighten once more so all pages fit. */
+    @media (max-height: 680px) {
+      #sidebar { padding-block: 6px; gap: 4px; }
+      .sidebar-brand-row { min-height: 26px; }
+      .sidebar-quickfind { min-height: 28px; }
+      .nav-item { min-height: 27px; }
+      .nav-section { padding-block: 2px 0; line-height: 1.2; }
+    }
 
     /* ══ MODULES ══ */
     .app-module { flex: 1; display: none; flex-direction: column; overflow: hidden; }
