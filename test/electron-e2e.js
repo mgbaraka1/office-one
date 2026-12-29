@@ -11,6 +11,9 @@ const { spawn } = require('node:child_process');
 const electron = require('electron');
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'office-one-e2e-'));
+// The scripted steps pause a fixed time for the page to settle. GitHub's runners
+// are slower than a desktop, so they get longer pauses.
+const PACE = process.env.CI ? 2.5 : 1;
 let child;
 let socket;
 let nextId = 0;
@@ -425,7 +428,7 @@ async function run() {
         // Project & Finance, driven through the page's real DOM and handlers:
         // create an offer from the modal, move its status with the header
         // button + stage modal, refuse a duplicate reference, then delete and undo.
-        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms * ${PACE}));
         switchModule('pfm');
         await wait(200);
         const client = (await window.api.listClients())[0];
@@ -598,7 +601,7 @@ async function run() {
         // row by row with Enter), a statement drafted, issued (entries lock),
         // marked paid and exported to Excel, plus the delete/undo and Quick
         // Find paths.
-        const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+        const wait = ms => new Promise(resolve => setTimeout(resolve, ms * ${PACE}));
         const confirmYes = async (selector) => {
           document.querySelector(selector).click();
           document.querySelector('#outs-detail-view .del-yes').click();
@@ -651,9 +654,14 @@ async function run() {
         // ── Projects inside the person ──
         setOutsDetailTab('projects');
         await wait(300);
-        document.activeElement?.blur();
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, bubbles: true }));
-        const projectModalOpen = document.getElementById('outs-project-overlay').classList.contains('open');
+        // Ctrl N is ignored while the page is still settling, so press it until it opens.
+        const projectModal = document.getElementById('outs-project-overlay');
+        for (let i = 0; i < 20 && !projectModal.classList.contains('open'); i++) {
+          document.activeElement?.blur();
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, bubbles: true }));
+          await wait(100);
+        }
+        const projectModalOpen = projectModal.classList.contains('open');
         document.getElementById('outs-project-name').value = 'E2E Project';
         await submitOutsProjectModal();
         await wait(500);
@@ -803,7 +811,8 @@ async function run() {
         const nothingOwed = (await window.api.getOutsUnpaidSummary()).totals.every(t => t.unpaidMinor === 0);
         await window.api.createOutsEntry(projectId, { date: '2090-09-01', minutes: '1h', description: 'E2E unbilled' });
         switchModule('analytics');
-        await wait(800);
+        // Polled, not a fixed wait: a slow CI runner needs more than 800 ms.
+        for (let i = 0; i < 100 && !document.querySelector('#dash-stats .outs-owed'); i++) await wait(100);
         const owedTile = nothingOwed && !!document.querySelector('#dash-stats .outs-owed');
 
         return {
@@ -875,7 +884,7 @@ async function run() {
   // Import .md with its undo. Every note here is made up.
   const copyButton = await evaluate(`(async () => {
     const tr = key => window.ctI18n?.t?.(key) ?? key;
-    const wait = async test => { for (let i = 0; i < 60 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
+    const wait = async test => { for (let i = 0; i < 200 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
     closePalette(); switchModule('knowledge');
     const target = await window.api.createKnowledgeItem({ title: 'E2E Contoso index check', type: 'CODE_NOTE', status: 'PUBLISHED', content: 'SELECT 1', contentFormat: 'markdown', tags: ['SQL'] });
     await loadKnowledgeItems();
@@ -913,8 +922,14 @@ async function run() {
       preview: document.getElementById('cn-fill-preview').textContent.includes('ALTER DATABASE Northwind_Test SET OFFLINE'),
     };
     window.__cnE2E = { target, item, host, render, fill, overlay };
-    await new Promise(r => setTimeout(r, 100)); // the form focuses its input after 50 ms
-    const box = document.querySelector('#code-note-fill-modal .modal-footer .btn.primary').getBoundingClientRect();
+    // Click only once the form has taken focus and its Copy button stopped moving.
+    const copyBox = () => document.querySelector('#code-note-fill-modal .modal-footer .btn.primary').getBoundingClientRect();
+    await wait(() => document.activeElement === input);
+    let box = copyBox();
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, 50));
+      const next = copyBox(); if (next.x === box.x && next.y === box.y) break; box = next;
+    }
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   })()`);
   // A real click on Copy, in a page that has focus: since Electron 45 the
@@ -925,7 +940,7 @@ async function run() {
   }
   const codeNotes = await evaluate(`(async () => {
     const tr = key => window.ctI18n?.t?.(key) ?? key;
-    const wait = async test => { for (let i = 0; i < 60 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
+    const wait = async test => { for (let i = 0; i < 200 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
     const { target, item, host, render, fill, overlay } = window.__cnE2E; delete window.__cnE2E;
     fill.closed = await wait(() => !overlay.classList.contains('open'));
     fill.remembered = uiState.codeNoteValues?.['n' + target.id]?.db === 'Northwind_Test';
@@ -1209,7 +1224,7 @@ async function run() {
   if (!Object.values(shelf).every(Boolean)) throw new Error(`Knowledge Hub shelf / drop / versioning failed: ${JSON.stringify(shelf)}`);
   // Phase 4: the client page shows the Hub items linked to it; a project page only its own.
   const linkedPages = await evaluate(`(async () => {
-    const until = async test => { for (let i = 0; i < 60 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
+    const until = async test => { for (let i = 0; i < 200 && !test(); i++) await new Promise(r => setTimeout(r, 50)); return !!test(); };
     const client = LK.categories.COMPANY.find(item => item.code === 'E2E_CLIENT');
     const titles = sel => [...document.querySelectorAll(sel + ' .kh-linked .kh-row-title')].map(n => n.textContent);
     switchModule('clients');
