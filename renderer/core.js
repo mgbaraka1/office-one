@@ -811,6 +811,10 @@ function toast(msg, opts) {
 // silently — no console the user can see, no indication their last action
 // didn't save. Surface a toast; still log to console for diagnosis.
 window.addEventListener('error', (event) => {
+  // The browser reports a ResizeObserver that needed a second layout pass as
+  // an "error" with no Error object. Nothing failed and nothing was lost, so
+  // it must not raise the "may not have saved" toast.
+  if (!event.error && /ResizeObserver loop/.test(event.message || '')) return;
   console.error('[unhandled error]', event.error || event.message);
   toast('Something went wrong — your last action may not have saved.');
 });
